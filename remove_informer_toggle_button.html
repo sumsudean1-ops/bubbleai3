@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bubble AI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes floatBubble {
+      0% {
+        transform: translateY(105vh) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.45;
+      }
+      100% {
+        transform: translateY(-20vh) scale(1.1);
+        opacity: 0;
+      }
+    }
+    .bubble-bg span {
+      position: absolute;
+      bottom: -80px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(147, 197, 253, 0.14));
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      animation: floatBubble var(--dur, 16s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      left: var(--left, 50%);
+      width: var(--size, 48px);
+      height: var(--size, 48px);
+      pointer-events: none;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.5);
+      border-radius: 9999px;
+    }
+  </style>
+  <style id="ownerLiveStyleTag"></style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-500 via-blue-600 to-indigo-700 text-slate-900 relative overflow-x-hidden flex items-center justify-center p-3 sm:p-6">
+  <!-- Animated Floating Bubbles Backdrop -->
+  <div class="bubble-bg fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+    <span style="--left: 8%; --size: 46px; --dur: 15s; --delay: 0s;"></span>
+    <span style="--left: 20%; --size: 72px; --dur: 21s; --delay: -4s;"></span>
+    <span style="--left: 34%; --size: 34px; --dur: 13s; --delay: -7s;"></span>
+    <span style="--left: 52%; --size: 64px; --dur: 19s; --delay: -2s;"></span>
+    <span style="--left: 68%; --size: 42px; --dur: 14s; --delay: -9s;"></span>
+    <span style="--left: 81%; --size: 80px; --dur: 23s; --delay: -6s;"></span>
+    <span style="--left: 92%; --size: 38px; --dur: 16s; --delay: -11s;"></span>
+  </div>
+
+  <!-- Main Chat Application Shell -->
+  <main class="relative z-10 w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-white/60 overflow-hidden flex flex-col h-[90vh] min-h-[540px]">
+    <!-- Top Navigation Bar -->
+    <header class="px-4 sm:px-6 py-3.5 bg-white border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-sky-400 text-white flex items-center justify-center font-bold text-lg shadow-md">
+          B
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Bubble AI</h1>
+          <p class="text-xs text-slate-500">Math • English • Science • Links • Web Search</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="userBadgeEl" class="hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200"></span>
+        <button id="feedbackOpenBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 cursor-pointer">
+          Feedback
+        </button>
+        <button id="adminPanelBtnEl" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 cursor-pointer">
+          Console
+        </button>
+        <button id="loginOpenBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+          Log In
+        </button>
+        <button id="registerOpenBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+          Register
+        </button>
+        <button id="logoutBtnEl" type="button" class="hidden px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 cursor-pointer">
+          Log Out
+        </button>
+      </div>
+    </header>
+
+    <!-- Multi-Chat Thread Bar -->
+    <div class="px-4 sm:px-6 py-2.5 bg-slate-50/90 border-b border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+        <label for="chatThreadSelectEl" class="text-xs font-semibold text-slate-600 shrink-0">Chat:</label>
+        <select id="chatThreadSelectEl" class="w-full max-w-[200px] rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"></select>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="resetBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">
+          + New Chat
+        </button>
+        <button id="renameChatBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 cursor-pointer">
+          Rename
+        </button>
+        <button id="deleteChatBtnEl" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white text-rose-600 hover:bg-rose-50 border border-slate-300 cursor-pointer">
+          Delete
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Feed -->
+    <div id="messagesListEl" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-gradient-to-b from-slate-50/60 to-white"></div>
+
+    <!-- Typing Indicator -->
+    <div id="typingIndicatorEl" class="hidden px-6 py-2 text-xs font-medium text-blue-600 bg-blue-50/70 border-t border-blue-100">
+      Bubble AI is thinking...
+    </div>
+
+    <!-- Message Composer -->
+    <form id="chatFormEl" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5">
+      <input
+        id="messageInputEl"
+        type="text"
+        placeholder="Ask math, English, science, or any question..."
+        autocomplete="off"
+        class="flex-1 rounded-2xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <button
+        type="submit"
+        class="px-5 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer shrink-0"
+      >
+        Send
+      </button>
+    </form>
+  </main>
+
+  <!-- Authentication Modal -->
+  <div id="authModalEl" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 id="authModalTitleEl" class="text-lg font-bold text-slate-900">Log In to Bubble AI</h2>
+        <button id="authCloseBtnEl" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div id="authFeedbackEl" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+      <form id="authFormEl" class="space-y-3">
+        <div>
+          <label for="authUsernameEl" class="block text-xs font-semibold text-slate-700 mb-1">Username</label>
+          <input id="authUsernameEl" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label for="authPasswordEl" class="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+          <input id="authPasswordEl" type="password" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <button id="authSubmitBtnEl" type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold cursor-pointer">
+          Log In
+        </button>
+      </form>
+
+      <div class="text-center text-xs text-slate-600 pt-1">
+        <span id="authSwitchPromptEl">Don't have an account?</span>
+        <button id="authSwitchBtnEl" type="button" class="font-semibold text-blue-600 hover:underline ml-1 cursor-pointer">Register</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback to Owner Modal -->
+  <div id="feedbackModalEl" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Send Feedback to Owner</h2>
+          <p class="text-xs text-slate-500">Delivered directly to Owner (sumsudean)</p>
+        </div>
+        <button id="feedbackCloseBtnEl" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div id="feedbackStatusEl" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+      <form id="feedbackFormEl" class="space-y-3">
+        <div>
+          <label for="feedbackCategoryEl" class="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+          <select id="feedbackCategoryEl" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="Suggestion">Suggestion</option>
+            <option value="Bug / Issue">Bug / Issue</option>
+            <option value="Training / Knowledge">Training / Knowledge</option>
+            <option value="Compliment">Compliment</option>
+          </select>
+        </div>
+        <div>
+          <label for="feedbackMessageEl" class="block text-xs font-semibold text-slate-700 mb-1">Your Feedback</label>
+          <textarea id="feedbackMessageEl" rows="4" required placeholder="Write your message for the owner..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold cursor-pointer">
+          Send to Owner
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Admin & Owner Console Modal -->
+  <div id="adminModalEl" class="hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="consoleModalHeadingEl" class="text-base sm:text-lg font-bold text-slate-900">Owner & Admin Console</h2>
+          <p id="consoleModalSubheadingEl" class="text-xs text-slate-500">Manage roles, inspect chats, teach AI, and update code</p>
+        </div>
+        <button id="adminCloseBtnEl" type="button" class="w-8 h-8 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold text-sm cursor-pointer">✕</button>
+      </div>
+
+      <div class="px-6 pt-3 border-b border-slate-200 flex flex-wrap gap-4 text-xs font-semibold">
+        <button type="button" data-admin-tab="users" class="adminTabBtn pb-2.5 border-b-2 border-blue-600 text-blue-600 cursor-pointer">Users & Roles</button>
+        <button type="button" data-admin-tab="chats" class="adminTabBtn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">User Chats</button>
+        <button type="button" data-admin-tab="teach" class="adminTabBtn pb-2.5 border-b-2 border-transparent text-slate-500 hover:text-slate-800 cursor-pointer">Teach AI & Links</button>
+        <button id="ownerFeedbackTabBtnEl" type="button" data-admin-tab="feedback" class="adminTabBtn hidden pb-2.5 border-b-2 border-transparent text-emerald-700 hover:text-emerald-900 cursor-pointer">Owner Feedback</button>
+        <button id="ownerCodeTabBtnEl" type="button" data-admin-tab="code" class="adminTabBtn hidden pb-2.5 border-b-2 border-transparent text-amber-700 hover:text-amber-900 cursor-pointer">Code Update</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4 flex-1">
+        <div id="adminBannerEl" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
+
+        <!-- Users & Roles Tab -->
+        <div id="adminTabUsersEl" class="space-y-3">
+          <p class="text-xs text-slate-500">Only the Owner can promote or demote Admin accounts. The Owner always holds full Admin powers.</p>
+          <div id="adminUsersListEl" class="space-y-2"></div>
+        </div>
+
+        <!-- User Chats Tab -->
+        <div id="adminTabChatsEl" class="hidden space-y-3">
+          <div>
+            <label for="adminChatUserSelectEl" class="block text-xs font-semibold text-slate-700 mb-1">Select User or Guest</label>
+            <select id="adminChatUserSelectEl" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800"></select>
+          </div>
+          <div id="adminChatTranscriptEl" class="space-y-2 max-h-72 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200"></div>
+        </div>
+
+        <!-- Teach AI & Links Tab -->
+        <div id="adminTabTeachEl" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-blue-50/70 border border-blue-200">
+            <div>
+              <p class="text-xs font-bold text-blue-950">Quick Training Pack</p>
+              <p class="text-[11px] text-blue-800">Add extra Geography, Coding, Space, Math & Civics lessons.</p>
+            </div>
+            <button id="loadTrainingPackBtnEl" type="button" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              Load Pack
+            </button>
+          </div>
+
+          <form id="teachAiFormEl" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Teach a New Q&A Lesson</h3>
+            <input id="teachTriggerInputEl" type="text" required placeholder="Topic or question trigger (e.g., photosynthesis)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+            <textarea id="teachReplyInputEl" rows="3" required placeholder="What should Bubble AI answer?" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer">
+              Save Lesson
+            </button>
+          </form>
+
+          <form id="teachLinkFormEl" class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Learn From a Web Link</h3>
+            <input id="teachLinkUrlInputEl" type="url" required placeholder="https://example.com/topic" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+            <textarea id="teachLinkNotesInputEl" rows="2" placeholder="Optional summary or key notes from this link..." class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs"></textarea>
+            <button id="teachLinkSubmitBtnEl" type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold cursor-pointer">
+              Learn From Link
+            </button>
+          </form>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Saved Lessons & Learned Links</h3>
+            <div id="taughtListEl" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Owner-Only Feedback Inbox Tab -->
+        <div id="adminTabFeedbackEl" class="hidden space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 flex-1">
+              All feedback sent to the Owner (<strong>sumsudean</strong>) appears here.
+            </p>
+            <button id="clearAllFeedbackBtnEl" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold cursor-pointer shrink-0">
+              Clear All
+            </button>
+          </div>
+          <div id="ownerFeedbackListEl" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Owner-Only Code Update Tab -->
+        <div id="adminTabCodeEl" class="hidden space-y-3">
+          <p class="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-3">
+            Owner-only live code patcher: add custom CSS or JavaScript updates for this session.
+          </p>
+          <div>
+            <label for="ownerCustomCssInputEl" class="block text-xs font-semibold text-slate-700 mb-1">Custom CSS</label>
+            <textarea id="ownerCustomCssInputEl" rows="4" placeholder="/* e.g. .bubble-bg span { opacity: 0.7; } */" class="w-full rounded-xl border border-slate-300 font-mono text-xs p-3"></textarea>
+          </div>
+          <div>
+            <label for="ownerCustomJsInputEl" class="block text-xs font-semibold text-slate-700 mb-1">Custom JavaScript</label>
+            <textarea id="ownerCustomJsInputEl" rows="4" placeholder="// e.g. console.log('Owner patch active');" class="w-full rounded-xl border border-slate-300 font-mono text-xs p-3"></textarea>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="applyOwnerCodeBtnEl" type="button" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
+              Apply Code Update
+            </button>
+            <button id="resetOwnerCodeBtnEl" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">
+              Reset Custom Code
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const OWNER_USERNAME = 'sumsudean';
+      const OWNER_PASSWORD = 'dontaskmeidk';
+      const USERS_KEY = 'bubble_ai_users_v1';
+      const ACTIVE_USER_KEY = 'bubble_ai_active_user_v1';
+      const THREADS_PREFIX = 'bubble_ai_threads_v1_';
+      const TAUGHT_KEY = 'bubble_ai_taught_v1';
+      const OWNER_CODE_KEY = 'bubble_ai_owner_code_v1';
+      const OWNER_FEEDBACK_KEY = 'bubble_ai_owner_feedback_v1';
+
+      // In-memory session fallback when sessionStorage is restricted
+      const memoryStore = new Map();
+
+      function readSessionValue(key) {
+        try {
+          if (window.sessionStorage) {
+            return window.sessionStorage.getItem(key);
+          }
+        } catch (e) {
+          // Fallback to memoryStore
+        }
+        return memoryStore.has(key) ? memoryStore.get(key) : null;
+      }
+
+      function writeSessionValue(key, val) {
+        try {
+          if (window.sessionStorage) {
+            window.sessionStorage.setItem(key, val);
+            return;
+          }
+        } catch (e) {
+          // Fallback to memoryStore
+        }
+        memoryStore.set(key, String(val));
+      }
+
+      function removeSessionValue(key) {
+        try {
+          if (window.sessionStorage) {
+            window.sessionStorage.removeItem(key);
+          }
+        } catch (e) {
+          // Ignore storage error
+        }
+        memoryStore.delete(key);
+      }
+
+      // DOM elements
+      const messagesListEl = document.getElementById('messagesListEl');
+      const chatFormEl = document.getElementById('chatFormEl');
+      const messageInputEl = document.getElementById('messageInputEl');
+      const resetBtnEl = document.getElementById('resetBtnEl');
+      const chatThreadSelectEl = document.getElementById('chatThreadSelectEl');
+      const renameChatBtnEl = document.getElementById('renameChatBtnEl');
+      const deleteChatBtnEl = document.getElementById('deleteChatBtnEl');
+      const typingIndicatorEl = document.getElementById('typingIndicatorEl');
+
+      const userBadgeEl = document.getElementById('userBadgeEl');
+      const adminPanelBtnEl = document.getElementById('adminPanelBtnEl');
+      const loginOpenBtnEl = document.getElementById('loginOpenBtnEl');
+      const registerOpenBtnEl = document.getElementById('registerOpenBtnEl');
+      const logoutBtnEl = document.getElementById('logoutBtnEl');
+      const feedbackOpenBtnEl = document.getElementById('feedbackOpenBtnEl');
+      const feedbackModalEl = document.getElementById('feedbackModalEl');
+      const feedbackCloseBtnEl = document.getElementById('feedbackCloseBtnEl');
+      const feedbackStatusEl = document.getElementById('feedbackStatusEl');
+      const feedbackFormEl = document.getElementById('feedbackFormEl');
+      const feedbackCategoryEl = document.getElementById('feedbackCategoryEl');
+      const feedbackMessageEl = document.getElementById('feedbackMessageEl');
+
+      const authModalEl = document.getElementById('authModalEl');
+      const authModalTitleEl = document.getElementById('authModalTitleEl');
+      const authCloseBtnEl = document.getElementById('authCloseBtnEl');
+      const authFeedbackEl = document.getElementById('authFeedbackEl');
+      const authFormEl = document.getElementById('authFormEl');
+      const authUsernameEl = document.getElementById('authUsernameEl');
+      const authPasswordEl = document.getElementById('authPasswordEl');
+      const authSubmitBtnEl = document.getElementById('authSubmitBtnEl');
+      const authSwitchPromptEl = document.getElementById('authSwitchPromptEl');
+      const authSwitchBtnEl = document.getElementById('authSwitchBtnEl');
+
+      const adminModalEl = document.getElementById('adminModalEl');
+      const consoleModalHeadingEl = document.getElementById('consoleModalHeadingEl');
+      const consoleModalSubheadingEl = document.getElementById('consoleModalSubheadingEl');
+      const adminCloseBtnEl = document.getElementById('adminCloseBtnEl');
+      const adminBannerEl = document.getElementById('adminBannerEl');
+      const adminTabBtns = Array.from(document.querySelectorAll('.adminTabBtn'));
+      const ownerFeedbackTabBtnEl = document.getElementById('ownerFeedbackTabBtnEl');
+      const ownerCodeTabBtnEl = document.getElementById('ownerCodeTabBtnEl');
+      const adminTabUsersEl = document.getElementById('adminTabUsersEl');
+      const adminTabChatsEl = document.getElementById('adminTabChatsEl');
+      const adminTabTeachEl = document.getElementById('adminTabTeachEl');
+      const adminTabFeedbackEl = document.getElementById('adminTabFeedbackEl');
+      const adminTabCodeEl = document.getElementById('adminTabCodeEl');
+      const adminUsersListEl = document.getElementById('adminUsersListEl');
+      const adminChatUserSelectEl = document.getElementById('adminChatUserSelectEl');
+      const adminChatTranscriptEl = document.getElementById('adminChatTranscriptEl');
+      const loadTrainingPackBtnEl = document.getElementById('loadTrainingPackBtnEl');
+      const teachAiFormEl = document.getElementById('teachAiFormEl');
+      const teachTriggerInputEl = document.getElementById('teachTriggerInputEl');
+      const teachReplyInputEl = document.getElementById('teachReplyInputEl');
+      const teachLinkFormEl = document.getElementById('teachLinkFormEl');
+      const teachLinkUrlInputEl = document.getElementById('teachLinkUrlInputEl');
+      const teachLinkNotesInputEl = document.getElementById('teachLinkNotesInputEl');
+      const teachLinkSubmitBtnEl = document.getElementById('teachLinkSubmitBtnEl');
+      const taughtListEl = document.getElementById('taughtListEl');
+      const ownerFeedbackListEl = document.getElementById('ownerFeedbackListEl');
+      const clearAllFeedbackBtnEl = document.getElementById('clearAllFeedbackBtnEl');
+      const ownerCustomCssInputEl = document.getElementById('ownerCustomCssInputEl');
+      const ownerCustomJsInputEl = document.getElementById('ownerCustomJsInputEl');
+      const applyOwnerCodeBtnEl = document.getElementById('applyOwnerCodeBtnEl');
+      const resetOwnerCodeBtnEl = document.getElementById('resetOwnerCodeBtnEl');
+      const ownerLiveStyleTagEl = document.getElementById('ownerLiveStyleTag');
+
+      let currentUser = null;
+      let authMode = 'login';
+      let activeAdminTab = 'users';
+      let chatThreads = [];
+      let activeChatId = null;
+      let messages = [];
+      let isGenerating = false;
+      let informerModeEnabled = false;
+      function isOwnerUser(user) {
+        return Boolean(user && typeof user.username === 'string' && user.username.toLowerCase() === OWNER_USERNAME);
+      }
+
+      function hasAdminPowers(user) {
+        return Boolean(user && (isOwnerUser(user) || user.role === 'admin'));
+      }
+
+      function normalizeAndDeduplicateUsers(rawUsers) {
+        const list = Array.isArray(rawUsers) ? rawUsers : [];
+        const seenUsernames = new Set();
+        const cleaned = [];
+        let ownerRecord = null;
+
+        for (const entry of list) {
+          if (!entry || typeof entry.username !== 'string') continue;
+          const uname = entry.username.trim();
+          if (!uname) continue;
+          const lower = uname.toLowerCase();
+
+          if (lower === OWNER_USERNAME) {
+            if (!ownerRecord) {
+              ownerRecord = {
+                username: OWNER_USERNAME,
+                password: OWNER_PASSWORD,
+                role: 'owner'
+              };
+            }
+            continue;
+          }
+
+          if (seenUsernames.has(lower)) continue;
+          seenUsernames.add(lower);
+          cleaned.push({
+            username: uname,
+            password: typeof entry.password === 'string' ? entry.password : '',
+            role: entry.role === 'admin' ? 'admin' : 'user'
+          });
+        }
+
+        if (!ownerRecord) {
+          ownerRecord = {
+            username: OWNER_USERNAME,
+            password: OWNER_PASSWORD,
+            role: 'owner'
+          };
+        }
+
+        return [ownerRecord, ...cleaned];
+      }
+
+      function loadUsers() {
+        try {
+          const raw = readSessionValue(USERS_KEY);
+          if (!raw) {
+            const initial = normalizeAndDeduplicateUsers([]);
+            writeSessionValue(USERS_KEY, JSON.stringify(initial));
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          const normalized = normalizeAndDeduplicateUsers(parsed);
+          writeSessionValue(USERS_KEY, JSON.stringify(normalized));
+          return normalized;
+        } catch (e) {
+          const fallback = normalizeAndDeduplicateUsers([]);
+          writeSessionValue(USERS_KEY, JSON.stringify(fallback));
+          return fallback;
+        }
+      }
+
+      function saveUsers(users) {
+        const normalized = normalizeAndDeduplicateUsers(users);
+        writeSessionValue(USERS_KEY, JSON.stringify(normalized));
+      }
+
+      function restoreActiveSession() {
+        const savedUsername = readSessionValue(ACTIVE_USER_KEY);
+        if (!savedUsername) return null;
+        const users = loadUsers();
+        return users.find((u) => u.username.toLowerCase() === savedUsername.toLowerCase()) || null;
+      }
+
+      function updateHeaderForUser() {
+        if (currentUser) {
+          const roleSuffix = isOwnerUser(currentUser)
+            ? ' • Owner & Admin'
+            : currentUser.role === 'admin'
+              ? ' • Admin'
+              : '';
+          userBadgeEl.textContent = `${currentUser.username}${roleSuffix}`;
+          userBadgeEl.classList.remove('hidden');
+          loginOpenBtnEl.classList.add('hidden');
+          registerOpenBtnEl.classList.add('hidden');
+          logoutBtnEl.classList.remove('hidden');
+          adminPanelBtnEl.classList.toggle('hidden', !hasAdminPowers(currentUser));
+        } else {
+          userBadgeEl.textContent = '';
+          userBadgeEl.classList.add('hidden');
+          adminPanelBtnEl.classList.add('hidden');
+          loginOpenBtnEl.classList.remove('hidden');
+          registerOpenBtnEl.classList.remove('hidden');
+          logoutBtnEl.classList.add('hidden');
+        }
+      }
+
+      // --- Multi-Chat Threads Persistence ---
+      function getThreadsStorageKey(userObj) {
+        const suffix = userObj && userObj.username ? `user_${userObj.username.toLowerCase()}` : 'guest';
+        return `${THREADS_PREFIX}${suffix}`;
+      }
+
+      function createDefaultWelcomeMessage() {
+        return {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          sender: 'ai',
+          text: "Hi! I'm Bubble AI. Ask me math (including addition, subtraction, multiplication, and division), English, science, or any question—I can also learn from links and search the web!",
+          timestamp: Date.now()
+        };
+      }
+
+      function createNewThread(title = 'New Chat') {
+        return {
+          id: `thread-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          title,
+          informerMode: true,
+          messages: [createDefaultWelcomeMessage()]
+        };
+      }
+
+      function syncInformerModeUi() {
+        const active = chatThreads.find((t) => t.id === activeChatId);
+        informerModeEnabled = active && typeof active.informerMode === 'boolean' ? active.informerMode : true;
+        messageInputEl.placeholder = 'Ask math, English, science, or any question...';
+      }
+
+      function loadThreadsForUser(userObj) {
+        const key = getThreadsStorageKey(userObj);
+        try {
+          const raw = readSessionValue(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.threads) && parsed.threads.length > 0) {
+              const validThreads = parsed.threads.map((t, idx) => ({
+                id: t.id || `thread-${idx + 1}`,
+                title: typeof t.title === 'string' && t.title.trim() ? t.title.trim() : `Chat ${idx + 1}`,
+                informerMode: typeof t.informerMode === 'boolean' ? t.informerMode : true,
+                messages: Array.isArray(t.messages) && t.messages.length > 0 ? t.messages : [createDefaultWelcomeMessage()]
+              }));
+              const foundActive = validThreads.some((t) => t.id === parsed.activeId);
+              return {
+                threads: validThreads,
+                activeId: foundActive ? parsed.activeId : validThreads[0].id
+              };
+            }
+          }
+        } catch (e) {
+          // Fallback to a fresh thread
+        }
+        const initialThread = createNewThread('Chat 1');
+        return {
+          threads: [initialThread],
+          activeId: initialThread.id
+        };
+      }
+
+      function renderThreadSelector() {
+        chatThreadSelectEl.innerHTML = chatThreads
+          .map((t) => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title || 'Chat')}</option>`)
+          .join('');
+        if (activeChatId) {
+          chatThreadSelectEl.value = activeChatId;
+        }
+        deleteChatBtnEl.disabled = chatThreads.length <= 1;
+        deleteChatBtnEl.classList.toggle('opacity-40', chatThreads.length <= 1);
+        deleteChatBtnEl.classList.toggle('cursor-not-allowed', chatThreads.length <= 1);
+      }
+
+      function saveMessages() {
+        const activeThread = chatThreads.find((t) => t.id === activeChatId);
+        if (activeThread) {
+          activeThread.messages = messages;
+          activeThread.informerMode = informerModeEnabled;
+        }
+        const key = getThreadsStorageKey(currentUser);
+        writeSessionValue(key, JSON.stringify({
+          activeId: activeChatId,
+          threads: chatThreads
+        }));
+        renderThreadSelector();
+        syncInformerModeUi();
+      }
+
+      function loadMessages() {
+        const state = loadThreadsForUser(currentUser);
+        chatThreads = state.threads;
+        activeChatId = state.activeId;
+        const activeThread = chatThreads.find((t) => t.id === activeChatId) || chatThreads[0];
+        activeChatId = activeThread.id;
+        informerModeEnabled = Boolean(activeThread.informerMode);
+        renderThreadSelector();
+        syncInformerModeUi();
+        return activeThread.messages;
+      }
+
+      function switchToChatThread(threadId) {
+        if (isGenerating) return;
+        const target = chatThreads.find((t) => t.id === threadId);
+        if (!target) return;
+        activeChatId = target.id;
+        messages = target.messages;
+        informerModeEnabled = Boolean(target.informerMode);
+        saveMessages();
+        renderMessages();
+      }
+
+      // --- Helper & Render Functions ---
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatTime(ts) {
+        try {
+          return new Date(ts || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function createMessageBubbleElement(msg) {
+        const isUser = msg.sender === 'user';
+        const row = document.createElement('div');
+        row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-sm shadow-xs ${
+          isUser
+            ? 'bg-blue-600 text-white rounded-br-md'
+            : 'bg-white text-slate-800 border border-slate-200 rounded-bl-md'
+        }`;
+
+        const textEl = document.createElement('div');
+        textEl.className = 'whitespace-pre-wrap break-words leading-relaxed';
+        textEl.textContent = msg.text || '';
+
+        const metaEl = document.createElement('div');
+        metaEl.className = `text-[10px] mt-1.5 ${isUser ? 'text-blue-100 text-right' : 'text-slate-400'}`;
+        metaEl.textContent = formatTime(msg.timestamp);
+
+        bubble.appendChild(textEl);
+        bubble.appendChild(metaEl);
+        row.appendChild(bubble);
+        return row;
+      }
+
+      function renderMessages() {
+        messagesListEl.innerHTML = '';
+        for (const msg of messages) {
+          messagesListEl.appendChild(createMessageBubbleElement(msg));
+        }
+        messagesListEl.scrollTop = messagesListEl.scrollHeight;
+      }
+
+      function appendMessage(sender, text) {
+        const msg = {
+          id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          sender,
+          text,
+          timestamp: Date.now()
+        };
+        messages.push(msg);
+
+        if (sender === 'user') {
+          const activeThread = chatThreads.find((t) => t.id === activeChatId);
+          if (activeThread && (!activeThread.title || /^(New Chat|Chat \d+)$/i.test(activeThread.title.trim()))) {
+            const cleanTitle = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 32);
+            if (cleanTitle) {
+              activeThread.title = cleanTitle;
+            }
+          }
+        }
+
+        saveMessages();
+        messagesListEl.appendChild(createMessageBubbleElement(msg));
+        messagesListEl.scrollTop = messagesListEl.scrollHeight;
+      }
+
+      function setTyping(active) {
+        isGenerating = Boolean(active);
+        typingIndicatorEl.classList.toggle('hidden', !isGenerating);
+      }
+
+      // --- Taught Lessons & Learned Links ---
+      function loadTaughtKnowledge() {
+        try {
+          const raw = readSessionValue(TAUGHT_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveTaughtKnowledge(list) {
+        writeSessionValue(TAUGHT_KEY, JSON.stringify(Array.isArray(list) ? list : []));
+      }
+
+      function matchTaughtKnowledge(promptText) {
+        const q = String(promptText || '').toLowerCase().trim();
+        if (!q) return null;
+        const items = loadTaughtKnowledge();
+        for (const item of items) {
+          const trigger = String(item.trigger || '').toLowerCase().trim();
+          const keywords = String(item.keywords || '').toLowerCase();
+          if (trigger && (q.includes(trigger) || trigger.includes(q))) {
+            return item.reply;
+          }
+          if (keywords) {
+            const parts = keywords.split(',').map((k) => k.trim()).filter((k) => k.length >= 3);
+            if (parts.some((k) => q.includes(k))) {
+              return item.reply;
+            }
+          }
+        }
+        return null;
+      }
+
+      // --- Human Language & Fuzzy Spell-Guessing ---
+      const KNOWN_VOCABULARY = [
+        'addition', 'subtraction', 'multiplication', 'division', 'fraction', 'fractions',
+        'pythagorean', 'theorem', 'perimeter', 'average', 'median', 'probability',
+        'exponent', 'exponents', 'quadratic', 'factorial', 'geometry', 'angle', 'angles',
+        'grammar', 'punctuation', 'apostrophe', 'paragraph', 'simile', 'metaphor',
+        'alliteration', 'personification', 'hyperbole', 'synonym', 'synonyms',
+        'antonym', 'antonyms', 'conjunction', 'contraction', 'onomatopoeia',
+        'photosynthesis', 'gravity', 'matter', 'molecule', 'molecules', 'element',
+        'elements', 'planet', 'planets', 'mercury', 'venus', 'earth', 'mars',
+        'jupiter', 'saturn', 'uranus', 'neptune', 'evaporation', 'condensation',
+        'precipitation', 'ecosystem', 'producer', 'consumer', 'decomposer',
+        'electricity', 'circuit', 'conductor', 'insulator', 'magnetism',
+        'reflection', 'refraction', 'weather', 'climate', 'igneous', 'sedimentary',
+        'metamorphic', 'inertia', 'genetics', 'heredity', 'renewable', 'volcano',
+        'earthquake', 'latitude', 'longitude', 'equator', 'pharaoh', 'pyramid',
+        'algorithm', 'variable', 'programming', 'democracy', 'constitution',
+        'mitochondria', 'ribosome', 'organelle', 'periodic', 'frequency', 'amplitude',
+        'rainforest', 'renaissance', 'question', 'answer', 'explain', 'please',
+        'because', 'school', 'science', 'english', 'history', 'geography',
+        'human', 'tomorrow', 'yesterday', 'library', 'computer', 'internet',
+        'hypothesis', 'experiment', 'noun', 'verb', 'adjective', 'adverb',
+        'atmosphere', 'stratosphere', 'troposphere',
+        'osmosis', 'diffusion', 'connotation', 'denotation', 'perspective',
+        'inequality', 'inequalities', 'percent', 'transition', 'transitions',
+        'seasons', 'solstice', 'equinox', 'retina', 'cochlea',
+        'divisibility', 'quadrant', 'quadrants', 'coordinate', 'idiom', 'idioms',
+        'ionic', 'covalent', 'pyramid', 'tropics',
+        'polygon', 'polygons', 'stanza', 'rhyme', 'wavelength', 'respiration',
+        'symmetry', 'factor', 'factors', 'multiple', 'multiples', 'allusion', 'irony',
+        'catalyst', 'enzyme', 'enzymes', 'buoyancy', 'density', 'erosion', 'deposition'
+      ];
+
+      function editDistance(a, b) {
+        const s = String(a || '').toLowerCase();
+        const t = String(b || '').toLowerCase();
+        if (s === t) return 0;
+        if (!s.length) return t.length;
+        if (!t.length) return s.length;
+        const dp = Array.from({ length: s.length + 1 }, () => new Array(t.length + 1).fill(0));
+        for (let i = 0; i <= s.length; i++) dp[i][0] = i;
+        for (let j = 0; j <= t.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= s.length; i++) {
+          for (let j = 1; j <= t.length; j++) {
+            const cost = s[i - 1] === t[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(
+              dp[i - 1][j] + 1,
+              dp[i][j - 1] + 1,
+              dp[i - 1][j - 1] + cost
+            );
+          }
+        }
+        return dp[s.length][t.length];
+      }
+
+      function guessCorrectedWord(word) {
+        const clean = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+        if (clean.length < 4) return null;
+        const taughtWords = [];
+        for (const item of loadTaughtKnowledge()) {
+          const pool = `${item.trigger || ''} ${item.keywords || ''}`.toLowerCase().split(/[^a-z]+/);
+          for (const tok of pool) {
+            if (tok.length >= 4) taughtWords.push(tok);
+          }
+        }
+        const candidates = [...KNOWN_VOCABULARY, ...taughtWords];
+        if (candidates.includes(clean)) return null;
+
+        let bestWord = null;
+        let bestDist = Infinity;
+        for (const cand of candidates) {
+          if (Math.abs(cand.length - clean.length) > 2) continue;
+          const dist = editDistance(clean, cand);
+          const maxAllowed = clean.length >= 7 ? 2 : 1;
+          if (dist > 0 && dist <= maxAllowed && dist < bestDist) {
+            bestDist = dist;
+            bestWord = cand;
+          }
+        }
+        return bestWord;
+      }
+
+      function normalizeHumanLanguage(rawText) {
+        let text = String(rawText || '').trim();
+        const corrections = [];
+
+        const slangMap = {
+          u: 'you',
+          ur: 'your',
+          urs: 'yours',
+          pls: 'please',
+          plz: 'please',
+          thx: 'thanks',
+          ty: 'thank you',
+          idk: 'i do not know',
+          idc: 'i do not care',
+          wanna: 'want to',
+          gonna: 'going to',
+          gotta: 'got to',
+          cuz: 'because',
+          bcz: 'because',
+          bc: 'because',
+          hw: 'homework',
+          msg: 'message',
+          txt: 'text',
+          r: 'are',
+          y: 'why',
+          im: "i'm",
+          dont: "don't",
+          cant: "can't",
+          wont: "won't",
+          didnt: "didn't",
+          doesnt: "doesn't",
+          isnt: "isn't",
+          arent: "aren't"
+        };
+
+        const tokens = text.split(/(\s+|[.,!?;:]+)/);
+        const mappedTokens = tokens.map((part) => {
+          if (!/^[a-zA-Z']+$/.test(part)) return part;
+          const lowerPart = part.toLowerCase();
+          if (Object.prototype.hasOwnProperty.call(slangMap, lowerPart)) {
+            const replacement = slangMap[lowerPart];
+            if (replacement.toLowerCase() !== lowerPart) {
+              corrections.push({ from: part, to: replacement });
+            }
+            return replacement;
+          }
+          const guessed = guessCorrectedWord(lowerPart);
+          if (guessed) {
+            corrections.push({ from: part, to: guessed });
+            return guessed;
+          }
+          return part;
+        });
+
+        text = mappedTokens.join('');
+
+        // Expand math word phrasing to operators when appropriate
+        text = text
+          .replace(/\bplus\b/gi, '+')
+          .replace(/\bminus\b/gi, '-')
+          .replace(/\btimes\b/gi, '*')
+          .replace(/\bmultiplied by\b/gi, '*')
+          .replace(/\bdivided by\b/gi, '/');
+
+        const uniqueCorrections = [];
+        const seenPairs = new Set();
+        for (const c of corrections) {
+          const key = `${c.from.toLowerCase()}->${c.to.toLowerCase()}`;
+          if (!seenPairs.has(key)) {
+            seenPairs.add(key);
+            uniqueCorrections.push(c);
+          }
+        }
+
+        return {
+          normalized: text,
+          corrections: uniqueCorrections
+        };
+      }
+
+      // --- Built-in Math, English, Science & General Knowledge ---
+      function solveMathPrompt(rawPrompt) {
+        const lower = String(rawPrompt || '').toLowerCase().trim();
+        if (!lower) return null;
+
+        // Direct arithmetic or algebra evaluation
+        const cleanExpr = lower
+          .replace(/^(what is|calculate|solve|compute|evaluate)\s+/i, '')
+          .replace(/\?+$/, '')
+          .trim();
+
+        // Linear equation like "2x + 5 = 15" or "x - 4 = 10"
+        const eqMatch = cleanExpr.match(/^([+-]?\d*\.?\d*)\s*\*?\s*x\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)$/i);
+        if (eqMatch) {
+          const rawA = eqMatch[1];
+          const a = rawA === '' || rawA === '+' ? 1 : rawA === '-' ? -1 : parseFloat(rawA);
+          const sign = eqMatch[2] === '+' ? 1 : -1;
+          const b = sign * parseFloat(eqMatch[3]);
+          const c = parseFloat(eqMatch[4]);
+          if (a !== 0 && !Number.isNaN(b) && !Number.isNaN(c)) {
+            const x = (c - b) / a;
+            return `Solving ${cleanExpr}:\n• Subtract ${b} from both sides: ${a}x = ${c - b}\n• Divide by ${a}: x = ${Number.isInteger(x) ? x : x.toFixed(4).replace(/\.?0+$/, '')}`;
+          }
+        }
+
+        // Percentage: e.g., "20% of 150"
+        const pctMatch = cleanExpr.match(/(\d+(?:\.\d+)?)\s*%\s*(?:of|from)\s*(\d+(?:\.\d+)?)/i);
+        if (pctMatch) {
+          const pct = parseFloat(pctMatch[1]);
+          const val = parseFloat(pctMatch[2]);
+          const res = (pct / 100) * val;
+          return `${pct}% of ${val} = ${Number.isInteger(res) ? res : res.toFixed(4).replace(/\.?0+$/, '')}`;
+        }
+
+        // Square root: e.g., "sqrt(81)" or "square root of 144"
+        const sqrtMatch = cleanExpr.match(/(?:sqrt\(\s*(\d+(?:\.\d+)?)\s*\)|square root of\s*(\d+(?:\.\d+)?))/i);
+        if (sqrtMatch) {
+          const num = parseFloat(sqrtMatch[1] || sqrtMatch[2]);
+          if (num >= 0) {
+            const root = Math.sqrt(num);
+            return `√${num} = ${Number.isInteger(root) ? root : root.toFixed(4).replace(/\.?0+$/, '')}`;
+          }
+        }
+
+        // Unit conversions: km <-> miles, c <-> f, kg <-> lbs
+        const unitMatch = cleanExpr.match(/(-?\d+(?:\.\d+)?)\s*(km|kilometers?|miles?|mi|c|celsius|f|fahrenheit|kg|kilograms?|lbs?|pounds?)\s+(?:to|in|into)\s+(km|kilometers?|miles?|mi|c|celsius|f|fahrenheit|kg|kilograms?|lbs?|pounds?)/i);
+        if (unitMatch) {
+          const val = parseFloat(unitMatch[1]);
+          const fromU = unitMatch[2].toLowerCase();
+          const toU = unitMatch[3].toLowerCase();
+          const isKm = fromU.startsWith('km') || fromU.startsWith('kilo');
+          const isMi = fromU.startsWith('mi');
+          const isC = fromU === 'c' || fromU.startsWith('cels');
+          const isF = fromU === 'f' || fromU.startsWith('fahr');
+          const isKg = fromU === 'kg' || fromU.startsWith('kilo');
+          const isLb = fromU.startsWith('lb') || fromU.startsWith('pound');
+
+          if (isKm && (toU.startsWith('mi'))) {
+            return `${val} km ≈ ${(val * 0.621371).toFixed(2)} miles`;
+          }
+          if (isMi && (toU.startsWith('km') || toU.startsWith('kilo'))) {
+            return `${val} miles ≈ ${(val * 1.60934).toFixed(2)} km`;
+          }
+          if (isC && (toU === 'f' || toU.startsWith('fahr'))) {
+            return `${val}°C = ${((val * 9) / 5 + 32).toFixed(1)}°F`;
+          }
+          if (isF && (toU === 'c' || toU.startsWith('cels'))) {
+            return `${val}°F = ${(((val - 32) * 5) / 9).toFixed(1)}°C`;
+          }
+          if (isKg && (toU.startsWith('lb') || toU.startsWith('pound'))) {
+            return `${val} kg ≈ ${(val * 2.20462).toFixed(2)} lbs`;
+          }
+          if (isLb && (toU === 'kg' || toU.startsWith('kilo'))) {
+            return `${val} lbs ≈ ${(val * 0.453592).toFixed(2)} kg`;
+          }
+        }
+
+        // Division with remainder if explicitly asked
+        const remMatch = cleanExpr.match(/^(-?\d+)\s*(?:\/|÷|divided by)\s*(-?\d+)\s*(?:remainder|rem)?$/i);
+        if (remMatch && /\b(remainder|rem|divide|divided)\b/i.test(lower)) {
+          const dividend = parseInt(remMatch[1], 10);
+          const divisor = parseInt(remMatch[2], 10);
+          if (divisor !== 0) {
+            const quotient = Math.trunc(dividend / divisor);
+            const remainder = dividend % divisor;
+            return `${dividend} ÷ ${divisor} = ${quotient} with remainder ${remainder}`;
+          }
+        }
+
+        // Standard arithmetic expression evaluation
+        const arithCandidate = cleanExpr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/\^/g, '**')
+          .replace(/\b(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\b/gi, '$1 * $2');
+
+        if (/^[0-9+\-*/().%\s*]+$/.test(arithCandidate) && /[0-9]/.test(arithCandidate) && /[+\-*/%]/.test(arithCandidate)) {
+          try {
+            const evaluated = Function(`"use strict"; return (${arithCandidate});`)();
+            if (typeof evaluated === 'number' && Number.isFinite(evaluated)) {
+              const formatted = Number.isInteger(evaluated)
+                ? String(evaluated)
+                : String(Number(evaluated.toFixed(6)));
+              return `Result:\n${cleanExpr} = ${formatted}`;
+            }
+          } catch (e) {
+            // Fall through to conceptual math topics
+          }
+        }
+
+        // Conceptual Math Topics
+        if (/\b(addition|add|sum|plus)\b/.test(lower) && /\b(math|how|rule|explain|what|teach)\b/.test(lower)) {
+          return 'Addition (Math):\nCombining two or more numbers to find their total (sum). Example: 14 + 9 = 23.';
+        }
+        if (/\b(subtraction|subtract|difference|minus)\b/.test(lower) && /\b(math|how|rule|explain|what|teach)\b/.test(lower)) {
+          return 'Subtraction (Math):\nTaking one number away from another to find the difference. Example: 25 − 8 = 17.';
+        }
+        if (/\b(multiplication|multiply|product|times)\b/.test(lower) && /\b(math|how|rule|explain|what|teach)\b/.test(lower)) {
+          return 'Multiplication (Math):\nRepeated addition of equal groups to find a product. Example: 6 × 7 = 42 (six groups of seven).';
+        }
+        if (/\b(division|divide|quotient)\b/.test(lower) && /\b(math|how|rule|explain|what|teach)\b/.test(lower)) {
+          return 'Division (Math):\nSplitting a total into equal groups or shares to find the quotient. Example: 36 ÷ 6 = 6.';
+        }
+        if (/\b(fraction|fractions|numerator|denominator)\b/.test(lower)) {
+          return 'Fractions (Math):\nA fraction represents part of a whole: numerator (top) ÷ denominator (bottom). Example: 3/4 means 3 out of 4 equal parts.';
+        }
+        if (/\b(pythagoras|pythagorean|hypotenuse)\b/.test(lower)) {
+          return 'Pythagorean Theorem:\nIn a right-angled triangle, a² + b² = c², where c is the hypotenuse (the side opposite the 90° angle).';
+        }
+        if (/\b(area|perimeter)\b/.test(lower)) {
+          return 'Area & Perimeter Formulas:\n• Rectangle: Area = length × width; Perimeter = 2 × (length + width)\n• Triangle: Area = ½ × base × height\n• Circle: Area = πr²; Circumference = 2πr';
+        }
+        if (/\b(average|mean|median|mode)\b/.test(lower)) {
+          return 'Mean, Median & Mode:\n• Mean (Average): Sum of values ÷ count of values\n• Median: Middle value when numbers are ordered\n• Mode: Number(s) appearing most frequently';
+        }
+        if (/\b(pemdas|bodmas|order of operations)\b/.test(lower)) {
+          return 'Order of Operations (PEMDAS / BODMAS):\n1. Parentheses / Brackets\n2. Exponents / Orders\n3. Multiplication & Division (left to right)\n4. Addition & Subtraction (left to right)';
+        }
+        if (/\b(prime|composite)\b/.test(lower)) {
+          return 'Prime vs. Composite Numbers:\n• Prime number: Greater than 1 with only two factors—1 and itself (e.g., 2, 3, 5, 7, 11).\n• Composite number: Greater than 1 with more than two factors (e.g., 4, 6, 8, 9, 12).';
+        }
+        if (/\b(ratio|proportion)\b/.test(lower)) {
+          return 'Ratios & Proportions:\n• Ratio: Compares two quantities (written a:b or a/b).\n• Proportion: States that two ratios are equal (e.g., 1/2 = 3/6).';
+        }
+        if (/\b(probability|chance|likely)\b/.test(lower)) {
+          return 'Basic Probability:\nProbability = (Number of favorable outcomes) ÷ (Total number of possible outcomes), ranging from 0 (impossible) to 1 (certain).';
+        }
+        if (/\b(roman|numeral|numerals)\b/.test(lower)) {
+          return 'Roman Numerals:\nI = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000. Putting a smaller numeral before a larger one subtracts it (e.g., IV = 4, IX = 9).';
+        }
+        if (/\b(exponent|exponents|power|powers)\b/.test(lower)) {
+          return 'Exponent Rules:\n• xᵃ × xᵇ = xᵃ⁺ᵇ\n• xᵃ ÷ xᵇ = xᵃ⁻ᵇ\n• (xᵃ)ᵇ = xᵃᵇ\n• Any non-zero number to the power of 0 equals 1 (x⁰ = 1).';
+        }
+        if (/\b(quadratic)\b/.test(lower)) {
+          return 'Quadratic Equations:\nStandard form: ax² + bx + c = 0 (a ≠ 0).\nQuadratic Formula: x = [−b ± √(b² − 4ac)] ÷ (2a).';
+        }
+        if (/\b(factorial)\b/.test(lower) || /\d+\s*!/.test(lower)) {
+          const factMatch = lower.match(/(\d+)\s*!|factorial(?:\s+of)?\s+(\d+)/);
+          if (factMatch) {
+            const n = parseInt(factMatch[1] || factMatch[2], 10);
+            if (n >= 0 && n <= 20) {
+              let prod = 1;
+              for (let i = 2; i <= n; i++) prod *= i;
+              return `${n}! = ${prod}`;
+            }
+          }
+          return 'Factorial (n!):\nThe product of all positive integers from 1 up to n. Example: 5! = 5 × 4 × 3 × 2 × 1 = 120 (and 0! = 1).';
+        }
+        if (/\b(angle|angles|acute|obtuse|right angle)\b/.test(lower)) {
+          return 'Types of Angles (Geometry):\n• Acute Angle: Less than 90°\n• Right Angle: Exactly 90° (square corner)\n• Obtuse Angle: Between 90° and 180°\n• Straight Angle: Exactly 180° (a straight line)';
+        }
+        if (/\b(gcd|greatest common divisor|greatest common factor|gcf|lcm|least common multiple)\b/.test(lower)) {
+          return 'GCD & LCM (Number Theory):\n• GCD / GCF: The largest number that divides two or more numbers evenly (e.g., GCD of 12 and 18 is 6).\n• LCM: The smallest positive multiple shared by two or more numbers (e.g., LCM of 4 and 6 is 12).';
+        }
+        if (/\b(slope|gradient|rise over run|y-intercept)\b/.test(lower)) {
+          return 'Slope & Linear Equations:\n• Slope (m) = (y₂ − y₁) ÷ (x₂ − x₁), often called "rise over run".\n• Slope-Intercept Form: y = mx + b, where m is the slope and b is the y-intercept (where the line crosses the y-axis).';
+        }
+        if (/\b(prime factorization|factor tree|prime factors)\b/.test(lower)) {
+          return 'Prime Factorization:\nBreaking a composite number down into a product of only prime numbers (often using a factor tree). Example: 36 = 2 × 2 × 3 × 3 = 2² × 3².';
+        }
+        if (/\b(scientific notation|standard form)\b/.test(lower)) {
+          return 'Scientific Notation:\nWrites very large or very small numbers as a × 10ⁿ, where 1 ≤ |a| < 10 and n is an integer. Example: 45,000 = 4.5 × 10⁴; 0.003 = 3 × 10⁻³.';
+        }
+        if (/\b(absolute value|magnitude)\b/.test(lower)) {
+          return 'Absolute Value (|x|):\nThe distance a number is from 0 on a number line—always zero or positive. Example: |−7| = 7 and |7| = 7.';
+        }
+        if (/\b(inequality|inequalities|<|>|<=|>=|greater than|less than)\b/.test(lower) && /\b(math|solve|graph|symbol|sign|explain|what)\b/.test(lower)) {
+          return 'Inequalities & Comparison Symbols:\n• < means "less than"; > means "greater than"\n• ≤ means "less than or equal to"; ≥ means "greater than or equal to"\n• Tip: When multiplying or dividing both sides of an inequality by a negative number, flip the inequality sign.';
+        }
+        if (/\b(percent change|percentage increase|percentage decrease)\b/.test(lower)) {
+          return 'Percent Change:\nPercent Change = [(New Value − Original Value) ÷ Original Value] × 100%.\nA positive result is a percent increase; a negative result is a percent decrease.';
+        }
+        if (/\b(divisibility|divisible|divisibility rules)\b/.test(lower)) {
+          return 'Quick Divisibility Rules:\n• By 2: Last digit is even (0, 2, 4, 6, 8)\n• By 3: Sum of digits is divisible by 3\n• By 5: Ends in 0 or 5\n• By 9: Sum of digits is divisible by 9\n• By 10: Ends in 0';
+        }
+        if (/\b(coordinate|coordinates|ordered pair|quadrant|quadrants|x-axis|y-axis)\b/.test(lower)) {
+          return 'Coordinate Plane Basics:\n• Ordered pairs are written (x, y): x moves left/right along the horizontal axis; y moves up/down along the vertical axis.\n• Origin is (0, 0). Quadrant I (+, +) is top-right; Quadrant II (−, +) is top-left; Quadrant III (−, −) is bottom-left; Quadrant IV (+, −) is bottom-right.';
+        }
+        if (/\b(polygon|polygons|regular polygon|interior angle|exterior angle|pentagon|hexagon|octagon)\b/.test(lower)) {
+          return 'Polygons & Interior Angles:\n• A polygon is a closed 2D shape with straight sides (triangle = 3, quadrilateral = 4, pentagon = 5, hexagon = 6, octagon = 8).\n• Sum of interior angles of an n-sided polygon = (n − 2) × 180°.\n• Each interior angle of a regular polygon = [(n − 2) × 180°] ÷ n.';
+        }
+        if (/\b(integer|integers|opposite|opposites|number line)\b/.test(lower) && /\b(math|negative|positive|what|explain|add|subtract)\b/.test(lower)) {
+          return 'Integers & Opposites:\n• Integers are whole numbers and their negatives: ..., −3, −2, −1, 0, 1, 2, 3, ...\n• A number and its opposite are equidistant from 0 on opposite sides and add up to 0 (e.g., 6 + (−6) = 0).';
+        }
+        if (/\b(symmetry|line of symmetry|rotational symmetry)\b/.test(lower)) {
+          return 'Symmetry (Geometry):\n• Line (Reflection) Symmetry: A shape can be folded along a line so both halves match exactly.\n• Rotational Symmetry: A shape looks the same after a rotation of less than 360° around a center point.';
+        }
+        if (/\b(factor|factors|multiple|multiples)\b/.test(lower) && /\b(math|number|find|what|explain|difference)\b/.test(lower)) {
+          return 'Factors vs. Multiples:\n• Factors of a number divide into it evenly (e.g., factors of 12 are 1, 2, 3, 4, 6, 12).\n• Multiples of a number are products of that number and whole numbers (e.g., multiples of 12 are 12, 24, 36, 48, ...).';
+        }
+
+        return null;
+      }
+
+      function answerEnglishOrScience(rawPrompt) {
+        const lower = String(rawPrompt || '').toLowerCase().trim();
+        if (!lower) return null;
+
+        // English topics
+        if (/\b(your|you're|its|it's|their|there|they're)\b/.test(lower) && /\b(difference|grammar|use|when|which)\b/.test(lower)) {
+          return 'Common English Confusions:\n• Your (possessive: "your book") vs. You\'re ("you are")\n• Its (possessive: "its tail") vs. It\'s ("it is" or "it has")\n• Their (possessive) vs. There (place) vs. They\'re ("they are")';
+        }
+        if (/\b(affect|effect)\b/.test(lower)) {
+          return 'Affect vs. Effect:\n• Affect is usually a verb meaning to influence ("How sleep affects focus").\n• Effect is usually a noun meaning a result ("The effect of good sleep").';
+        }
+        if (/\b(to|too|two)\b/.test(lower) && /\b(difference|grammar|use|when|which)\b/.test(lower)) {
+          return 'To vs. Too vs. Two:\n• To: Direction or before a verb ("go to school", "to read")\n• Too: Also / excessively ("me too", "too loud")\n• Two: The number 2 ("two apples")';
+        }
+        if (/\b(prefix|suffix|root word)\b/.test(lower)) {
+          return 'Prefixes & Suffixes:\n• Prefix: Added to the beginning of a word to change meaning (e.g., un- = not, re- = again).\n• Suffix: Added to the end of a word, often changing part of speech (e.g., -ful, -less, -ly).';
+        }
+        if (/\b(subject.verb agreement|subject verb)\b/.test(lower)) {
+          return 'Subject–Verb Agreement:\nSingular subjects take singular verbs (e.g., "The cat runs"), and plural subjects take plural verbs (e.g., "The cats run").';
+        }
+        if (/\b(protagonist|antagonist|setting|plot|character)\b/.test(lower) && /\b(story|literature|english|element|what)\b/.test(lower)) {
+          return 'Key Story Elements:\n• Protagonist: Main character driving the story\n• Antagonist: Force or character creating conflict\n• Setting: Time and place of the story\n• Plot: Exposition, rising action, climax, falling action, resolution';
+        }
+        if (/\b(punctuation|comma|semicolon|apostrophe|period)\b/.test(lower)) {
+          return 'Punctuation Quick Guide:\n• Comma (,): Separates items in a list or joins clauses with a conjunction.\n• Semicolon (;): Connects two closely related independent clauses.\n• Apostrophe (\'): Shows possession (Sam\'s) or contractions (don\'t).';
+        }
+        if (/\b(essay|paragraph|thesis|peel)\b/.test(lower)) {
+          return 'Strong Paragraph & Essay Tips:\n• Use a clear thesis/topic sentence stating your main point.\n• Support claims with specific evidence or examples.\n• Explain how each example proves your point before transitioning.';
+        }
+        if (/\b(simile|metaphor|alliteration|personification|hyperbole)\b/.test(lower)) {
+          return 'Figurative Language:\n• Simile: Compares using "like" or "as" (e.g., brave as a lion).\n• Metaphor: Direct comparison without "like" or "as" (e.g., time is a thief).\n• Personification: Giving human traits to non-human things.\n• Hyperbole: Intentional exaggeration for emphasis.';
+        }
+        if (/\b(tense|tenses|past tense|present tense|future tense)\b/.test(lower)) {
+          return 'Verb Tenses:\n• Present: Action happening now or regularly (e.g., "She writes").\n• Past: Completed action (e.g., "She wrote").\n• Future: Action yet to happen (e.g., "She will write").';
+        }
+        if (/\b(synonym|synonyms|antonym|antonyms)\b/.test(lower)) {
+          return 'Synonyms & Antonyms:\n• Synonyms: Words with similar meanings (e.g., happy ≈ joyful, quick ≈ fast).\n• Antonyms: Words with opposite meanings (e.g., hot ↔ cold, ancient ↔ modern).';
+        }
+        if (/\b(active voice|passive voice)\b/.test(lower)) {
+          return 'Active vs. Passive Voice:\n• Active voice: The subject performs the action ("Maya built the bridge").\n• Passive voice: The subject receives the action ("The bridge was built by Maya").';
+        }
+        if (/\b(conjunction|conjunctions|fanboys)\b/.test(lower)) {
+          return 'Coordinating Conjunctions (FANBOYS):\nFor, And, Nor, But, Or, Yet, So—used to connect words, phrases, or independent clauses.';
+        }
+        if (/\b(contraction|contractions)\b/.test(lower)) {
+          return 'Contractions:\nShortened forms of two words joined with an apostrophe where letters are omitted—such as do not → don\'t, it is → it\'s, they are → they\'re.';
+        }
+        if (/\b(onomatopoeia)\b/.test(lower)) {
+          return 'Onomatopoeia (Literary Device):\nWords that imitate real sounds—like buzz, splash, boom, sizzle, chirp, and crash!';
+        }
+        if (/\b(clause|clauses|independent clause|dependent clause|complex sentence)\b/.test(lower)) {
+          return 'Clauses & Sentence Types:\n• Independent Clause: Has a subject and verb and can stand alone as a complete sentence.\n• Dependent Clause: Has a subject and verb, starts with a word like because, although, or if, and needs an independent clause to complete the thought.';
+        }
+        if (/\b(ethos|pathos|logos|rhetoric|persuasive)\b/.test(lower)) {
+          return 'Persuasive Appeals (Rhetoric):\n• Ethos: Credibility, trust, and ethics of the speaker/source.\n• Pathos: Emotional connection (compassion, hope, urgency) with the audience.\n• Logos: Logic, facts, statistics, and clear reasoning.';
+        }
+        if (/\b(context clues|context clue)\b/.test(lower)) {
+          return 'Using Context Clues:\nLook at surrounding words and sentences for a definition, synonym, contrast/antonym, or example to figure out an unfamiliar word’s meaning.';
+        }
+        if (/\b(run-on|run on|fragment|sentence fragment|comma splice)\b/.test(lower)) {
+          return 'Fragments & Run-On Sentences:\n• Sentence Fragment: Missing a subject, a verb, or a complete thought (e.g., "Because I missed the bus.").\n• Run-On Sentence: Joins two or more complete thoughts without proper punctuation or a conjunction—fix with a period, semicolon, or comma + FANBOYS.';
+        }
+        if (/\b(point of view|first person|second person|third person)\b/.test(lower)) {
+          return 'Point of View (POV):\n• First Person: Uses "I / we" (narrator is inside the story).\n• Second Person: Uses "you" (addresses the reader directly).\n• Third Person: Uses "he / she / they" (limited follows one character; omniscient knows multiple characters’ thoughts).';
+        }
+        if (/\b(connotation|denotation)\b/.test(lower)) {
+          return 'Denotation vs. Connotation:\n• Denotation: The literal dictionary definition of a word.\n• Connotation: The emotional or cultural feeling/association attached to a word (e.g., "slim" vs. "skinny").';
+        }
+        if (/\b(transition|transitions|transition words)\b/.test(lower)) {
+          return 'Transition Words & Phrases:\n• Adding / Continuing: furthermore, moreover, in addition, also\n• Contrasting: however, although, on the other hand, nevertheless\n• Cause & Effect: therefore, consequently, as a result\n• Sequencing: first, next, meanwhile, finally';
+        }
+        if (/\b(summarize|summary|main idea|central idea)\b/.test(lower)) {
+          return 'Finding the Main Idea & Summarizing:\n• Main Idea: The central point the author wants you to take away.\n• Summary: A brief, objective restatement of the main idea and key supporting points in your own words.';
+        }
+        if (/\b(idiom|idioms)\b/.test(lower)) {
+          return 'Idioms:\nPhrases whose figurative meaning differs from their literal words—for example, "break a leg" (good luck in theater) or "hit the books" (study hard).';
+        }
+        if (/\b(text structure|cause and effect|compare and contrast|chronological|problem and solution)\b/.test(lower)) {
+          return 'Common Nonfiction Text Structures:\n• Chronological / Sequence: Events in time order or step-by-step steps\n• Cause & Effect: Why something happens and what results from it\n• Compare & Contrast: Similarities and differences between topics\n• Problem & Solution: An issue presented along with ways to solve it';
+        }
+        if (/\b(modifier|modifiers|dangling modifier|misplaced modifier)\b/.test(lower)) {
+          return 'Misplaced & Dangling Modifiers:\n• Misplaced modifier: Placed too far from the word it describes, causing confusion—place modifiers right next to what they modify.\n• Dangling modifier: Describes a word that isn’t clearly stated in the sentence; rewrite so the intended subject is clear.';
+        }
+        if (/\b(stanza|rhyme scheme|meter|poetry|poem|verse)\b/.test(lower) && /\b(what|explain|english|literature|term|mean)\b/.test(lower)) {
+          return 'Poetry Basics:\n• Stanza: A grouped set of lines in a poem (like a paragraph in prose).\n• Rhyme Scheme: The pattern of end rhymes in a stanza, labeled with letters (ABAB, AABB).\n• Meter: The rhythmic pattern of stressed and unstressed syllables in a line.';
+        }
+        if (/\b(irony|dramatic irony|situational irony|verbal irony|allusion)\b/.test(lower)) {
+          return 'Irony & Allusion:\n• Irony: A contrast between expectation and reality—verbal (saying opposite of what’s meant), situational (outcome differs from expected), or dramatic (audience knows something characters don’t).\n• Allusion: A brief, indirect reference to a well-known person, event, myth, or work.';
+        }
+
+        // Science, Geography, History & Coding topics
+        if (/\b(photosynthesis)\b/.test(lower)) {
+          return 'Photosynthesis:\nPlants use sunlight, water (H₂O), and carbon dioxide (CO₂) in chloroplasts to make glucose (sugar) for energy and release oxygen (O₂).';
+        }
+        if (/\b(gravity)\b/.test(lower)) {
+          return 'Gravity:\nAn attractive force between objects with mass. On Earth, gravity pulls objects downward (about 9.8 m/s²) and keeps the Moon orbiting Earth.';
+        }
+        if (/\b(states of matter|solid|liquid|gas|plasma)\b/.test(lower) && /\b(matter|state|water|freeze|boil|melt|what|explain)\b/.test(lower)) {
+          return 'States of Matter:\nMatter commonly exists as solid (fixed shape & volume), liquid (fixed volume, takes container shape), gas (fills container), and plasma (ionized gas).';
+        }
+        if (/\b(atom|atoms|proton|neutron|electron|molecule|element)\b/.test(lower)) {
+          return 'Atoms & Molecules:\nAn atom has a nucleus (protons with + charge and neutrons with 0 charge) orbited by electrons (− charge). Atoms bond to form molecules.';
+        }
+        if (/\b(solar system|planets|mercury|venus|mars|jupiter|saturn|uranus|neptune)\b/.test(lower)) {
+          return 'The Solar System:\nEight major planets orbit the Sun in order: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune.';
+        }
+        if (/\b(water cycle|evaporation|condensation|precipitation)\b/.test(lower)) {
+          return 'The Water Cycle:\nWater evaporates into vapor, rises and cools into clouds (condensation), falls back as rain or snow (precipitation), and collects in bodies of water or groundwater.';
+        }
+        if (/\b(ecosystem|food chain|producer|consumer|decomposer)\b/.test(lower)) {
+          return 'Ecosystems & Food Chains:\n• Producers (plants) make food using sunlight.\n• Consumers eat plants or other animals.\n• Decomposers (fungi, bacteria) break down dead matter and recycle nutrients.';
+        }
+        if (/\b(electricity|circuit|conductor|insulator|current|voltage)\b/.test(lower)) {
+          return 'Electricity & Circuits:\nElectric current is the flow of charge around a closed circuit. Conductors (like copper) let current flow easily, while insulators (like rubber or glass) resist it.';
+        }
+        if (/\b(magnet|magnets|magnetism|magnetic poles)\b/.test(lower)) {
+          return 'Magnetism:\nMagnets have North and South poles. Opposite poles attract (N–S), while like poles repel (N–N or S–S).';
+        }
+        if (/\b(reflection|refraction)\b/.test(lower)) {
+          return 'Reflection vs. Refraction:\n• Reflection: Light bounces off a surface (like a mirror).\n• Refraction: Light bends as it passes from one medium to another (like air into water).';
+        }
+        if (/\b(weather|climate)\b/.test(lower)) {
+          return 'Weather vs. Climate:\n• Weather: Short-term atmospheric conditions (rain, wind, temperature today).\n• Climate: Long-term average weather patterns of a region over many years.';
+        }
+        if (/\b(igneous|sedimentary|metamorphic|rock cycle)\b/.test(lower)) {
+          return 'Three Main Rock Types:\n• Igneous: Formed from cooled magma or lava.\n• Sedimentary: Formed from compressed layers of sediment.\n• Metamorphic: Formed when existing rock is changed by heat and pressure.';
+        }
+        if (/\b(newton|laws of motion|inertia)\b/.test(lower)) {
+          return "Newton's Three Laws of Motion:\n1. Inertia: An object stays at rest or in uniform motion unless acted on by a net force.\n2. F = ma: Force equals mass times acceleration.\n3. Action–Reaction: For every action, there is an equal and opposite reaction.";
+        }
+        if (/\b(chemical change|physical change)\b/.test(lower)) {
+          return 'Physical vs. Chemical Changes:\n• Physical change: Alters form or state without making a new substance (e.g., melting ice, tearing paper).\n• Chemical change: Forms new substances with different properties (e.g., rusting iron, baking a cake).';
+        }
+        if (/\b(dna|gene|genes|genetics|heredity)\b/.test(lower)) {
+          return 'DNA & Genetics:\nDNA carries genetic instructions in organisms. Segments called genes are passed from parents to offspring and help guide traits and protein production.';
+        }
+        if (/\b(renewable|nonrenewable|fossil fuel|solar energy|wind energy)\b/.test(lower)) {
+          return 'Renewable vs. Nonrenewable Energy:\n• Renewable sources replenish naturally on a short timescale (solar, wind, hydro, geothermal).\n• Nonrenewable sources like coal, oil, and natural gas take millions of years to form.';
+        }
+        if (/\b(volcano|earthquake|tectonic)\b/.test(lower)) {
+          return 'Earthquakes & Volcanoes:\nMost earthquakes and volcanoes occur near tectonic plate boundaries where Earth’s crust shifts, collides, pulls apart, or lets magma rise.';
+        }
+        if (/\b(latitude|longitude|equator)\b/.test(lower)) {
+          return 'Latitude & Longitude:\n• Latitude lines run east–west and measure distance north or south of the Equator (0°).\n• Longitude lines run north–south and measure distance east or west of the Prime Meridian.';
+        }
+        if (/\b(egypt|pharaoh|pyramid|pyramids|nile)\b/.test(lower)) {
+          return 'Ancient Egypt:\nFlourished along the Nile River, known for pharaohs, hieroglyphic writing, and monumental pyramids built as royal tombs.';
+        }
+        if (/\b(algorithm|variable|loop|loops|coding|programming)\b/.test(lower)) {
+          return 'Coding Fundamentals:\n• Algorithm: Step-by-step instructions to solve a problem.\n• Variable: A named container that stores a value.\n• Loop: Repeats a block of code while a condition holds or for a set number of times.';
+        }
+        if (/\b(democracy|constitution|government)\b/.test(lower)) {
+          return 'Civics & Government:\n• Democracy: A system where citizens choose their leaders and laws by voting.\n• Constitution: The supreme set of fundamental laws and rights that guides a country.';
+        }
+        if (/\b(cell|cells|mitochondria|nucleus|ribosome|organelle|organelles)\b/.test(lower)) {
+          return 'Cell Biology Basics:\n• Nucleus: Control center holding DNA.\n• Mitochondria: Generates usable energy (ATP) for the cell.\n• Ribosomes: Build proteins.\n• Cell Membrane: Controls what enters and leaves the cell (and plant cells also have a cell wall and chloroplasts).';
+        }
+        if (/\b(periodic table|group|period|metal|nonmetal|metalloid)\b/.test(lower)) {
+          return 'Periodic Table Basics:\n• Elements are arranged by atomic number (number of protons).\n• Columns (Groups) share similar chemical properties; rows (Periods) show electron shells.\n• Main categories: Metals (left/center, conductive), Nonmetals (upper right), and Metalloids (properties of both).';
+        }
+        if (/\b(pitch|frequency|amplitude|volume|decibel)\b/.test(lower)) {
+          return 'Sound Waves — Pitch vs. Volume:\n• Pitch depends on Frequency (how fast vibrations happen, measured in Hertz): faster vibrations = higher pitch.\n• Volume/Loudness depends on Amplitude (height/energy of the wave): larger amplitude = louder sound.';
+        }
+        if (/\b(biome|biomes|tundra|rainforest|savanna|desert)\b/.test(lower)) {
+          return 'Major Earth Biomes:\n• Tropical Rainforest: Warm, high rainfall, rich biodiversity.\n• Desert: Very low rainfall, extreme temperature swings.\n• Tundra: Cold, treeless region with permafrost.\n• Grassland / Savanna: Open grass with seasonal rain and grazing animals.';
+        }
+        if (/\b(silk road|renaissance)\b/.test(lower)) {
+          return 'World History Highlights:\n• Silk Road: Ancient network of trade routes connecting East Asia and the Mediterranean, spreading goods, ideas, and technology.\n• Renaissance: A cultural and artistic rebirth in Europe (14th–17th centuries) focused on art, science, and classical learning.';
+        }
+        if (/\b(scientific method|hypothesis|variable|control group)\b/.test(lower)) {
+          return 'Scientific Method:\n1. Ask a question / observe a problem\n2. Form a testable hypothesis ("If..., then...")\n3. Run a fair experiment (change one independent variable, measure the dependent variable, keep controls constant)\n4. Analyze data and draw a conclusion';
+        }
+        if (/\b(parts of speech|noun|verb|adjective|adverb|pronoun|preposition)\b/.test(lower) && /\b(what|explain|example|list|grammar|english|teach)\b/.test(lower)) {
+          return 'Parts of Speech Quick Guide:\n• Noun: Person, place, thing, or idea (book, city, hope)\n• Pronoun: Replaces a noun (he, she, they, it)\n• Verb: Action or state of being (run, think, is)\n• Adjective: Describes a noun (bright, tall)\n• Adverb: Modifies a verb, adjective, or adverb (quickly, very)';
+        }
+        if (/\b(body system|body systems|digestive|respiratory|circulatory|nervous system)\b/.test(lower)) {
+          return 'Human Body Systems:\n• Circulatory: Heart & blood vessels transport oxygen, nutrients, and waste.\n• Respiratory: Lungs take in oxygen (O₂) and release carbon dioxide (CO₂).\n• Digestive: Breaks down food into nutrients the body can absorb.\n• Nervous: Brain, spinal cord, and nerves send fast electrical signals.';
+        }
+        if (/\b(study tips|how to study|exam|revision|focus|procrastinate|procrastination)\b/.test(lower)) {
+          return 'Effective Study & Revision Tips:\n• Active Recall: Close your notes and test yourself on what you remember instead of just re-reading.\n• Spaced Repetition: Review tricky topics over increasing intervals rather than cramming.\n• Pomodoros & Breaks: Study in focused 25–45 minute blocks with short breaks and no phone distractions.';
+        }
+        if (/\b(bug|debugging|function|array|arrays|list|lists)\b/.test(lower) && /\b(code|coding|program|programming|what|how)\b/.test(lower)) {
+          return 'More Coding Concepts:\n• Function: A reusable block of code that takes inputs (parameters) and can return an output.\n• Array / List: An ordered collection of items stored under one name.\n• Debugging: Finding and fixing errors (bugs) in code by checking inputs, logic, and error messages step by step.';
+        }
+        if (/\b(atmosphere|troposphere|stratosphere|mesosphere|thermosphere|ozone)\b/.test(lower)) {
+          return 'Layers of Earth’s Atmosphere:\n1. Troposphere: Lowest layer where weather occurs and most air mass lives.\n2. Stratosphere: Contains the ozone layer, which absorbs harmful UV radiation.\n3. Mesosphere: Where most meteors burn up.\n4. Thermosphere & Exosphere: Very high/thin upper layers toward space (home to auroras and many satellites).';
+        }
+        if (/\b(osmosis|diffusion)\b/.test(lower)) {
+          return 'Diffusion vs. Osmosis:\n• Diffusion: Movement of particles from an area of higher concentration to lower concentration until spread out evenly.\n• Osmosis: A special case of diffusion—the movement of water molecules across a semipermeable membrane toward higher solute concentration.';
+        }
+        if (/\b(acid|acids|base|bases|alkaline|ph scale|neutral)\b/.test(lower) && /\b(chemistry|science|ph|what|explain|difference)\b/.test(lower)) {
+          return 'Acids, Bases & the pH Scale:\n• The pH scale usually runs from 0 to 14 (7 is neutral, like pure water).\n• Acids have pH < 7 and release hydrogen ions (H⁺) in water (e.g., lemon juice, vinegar).\n• Bases (alkalis) have pH > 7 and accept H⁺ or release OH⁻ (e.g., baking soda, soap).';
+        }
+        if (/\b(seasons|solstice|equinox|tilt)\b/.test(lower) && /\b(earth|season|summer|winter|spring|autumn|fall|what|why|explain)\b/.test(lower)) {
+          return 'Why Earth Has Seasons:\nEarth’s ~23.5° axial tilt—not its distance from the Sun—causes the seasons. When a hemisphere tilts toward the Sun, it gets more direct sunlight and longer days (summer); when tilted away, it gets less direct sunlight and shorter days (winter).';
+        }
+        if (/\b(eye|eyes|ear|ears|retina|lens|eardrum|cochlea|senses)\b/.test(lower) && /\b(see|hear|light|sound|work|science|human)\b/.test(lower)) {
+          return 'Sight & Hearing Basics:\n• Eyes: Light enters through the cornea and pupil, is focused by the lens onto the retina, and signals travel via the optic nerve to the brain.\n• Ears: Sound waves vibrate the eardrum, pass through tiny middle-ear bones to the cochlea, and send nerve signals to the brain.';
+        }
+        if (/\b(ionic|covalent|chemical bond|chemical bonds|bonding)\b/.test(lower)) {
+          return 'Ionic vs. Covalent Bonds:\n• Ionic Bond: Formed when electrons transfer from one atom (often a metal) to another (often a nonmetal), creating oppositely charged ions that attract (e.g., NaCl / table salt).\n• Covalent Bond: Formed when atoms share pairs of electrons (e.g., H₂O / water).';
+        }
+        if (/\b(energy pyramid|trophic|trophic level|food web)\b/.test(lower)) {
+          return 'Food Webs & Energy Pyramids:\n• A food web connects overlapping food chains in an ecosystem.\n• In an energy pyramid, energy decreases as you move up trophic levels (producers → primary consumers → secondary/tertiary consumers) because organisms use energy for life processes and release heat.';
+        }
+        if (/\b(cellular respiration|respiration|atp)\b/.test(lower)) {
+          return 'Cellular Respiration vs. Photosynthesis:\n• Cellular Respiration: Cells break down glucose (often with oxygen) to release usable energy (ATP), producing CO₂ and H₂O.\n• Opposite flow to photosynthesis: photosynthesis stores light energy in glucose and releases O₂; respiration releases energy from glucose using O₂.';
+        }
+        if (/\b(wavelength|wave speed|crest|trough|transverse|longitudinal)\b/.test(lower)) {
+          return 'Wave Properties:\n• Crest & Trough: Highest and lowest points of a transverse wave.\n• Wavelength (λ): Distance from one crest (or compression) to the next identical point.\n• Wave Speed: v = frequency × wavelength (higher frequency at the same speed means a shorter wavelength).';
+        }
+        if (/\b(catalyst|enzyme|enzymes|activation energy)\b/.test(lower)) {
+          return 'Catalysts & Enzymes:\n• A catalyst speeds up a chemical reaction without being permanently used up by lowering activation energy.\n• Enzymes are biological catalysts (usually proteins) that help drive chemical reactions in living cells.';
+        }
+        if (/\b(density|buoyancy|float|sink|archimedes)\b/.test(lower) && /\b(science|physics|water|object|mass|volume)\b/.test(lower)) {
+          return 'Density & Buoyancy:\n• Density = Mass ÷ Volume (g/cm³ or kg/m³).\n• An object generally floats in a fluid if its overall density is less than the fluid’s density, and sinks if denser.';
+        }
+        if (/\b(erosion|weathering|deposition|sediment)\b/.test(lower)) {
+          return 'Weathering, Erosion & Deposition:\n• Weathering breaks down rock in place (physical/mechanical or chemical).\n• Erosion moves weathered sediment away (by wind, water, ice, or gravity).\n• Deposition drops/settles that sediment in a new location (forming deltas, beaches, or layers).';
+        }
+
+        return null;
+      }
+
+      // --- Web Search Fallback ---
+      async function searchWebForAnswer(query) {
+        const cleaned = String(query || '').trim();
+        if (!cleaned) return null;
+
+        try {
+          const wikiUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(cleaned)}&utf8=&format=json&origin=*`;
+          const res = await fetch(wikiUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const hits = data && data.query && Array.isArray(data.query.search) ? data.query.search : [];
+            if (hits.length > 0) {
+              const top = hits[0];
+              const snippet = String(top.snippet || '').replace(/<[^>]+>/g, '').trim();
+              const pageUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(String(top.title || '').replace(/\s+/g, '_'))}`;
+              return `I searched the web for "${cleaned}" and found:\n• ${top.title}: ${snippet}\nSource: ${pageUrl}`;
+            }
+          }
+        } catch (err) {
+          // Ignore network errors and return graceful fallback
+        }
+
+        return `I didn't have a direct lesson for "${cleaned}" in my notes, and live web search was unavailable right now. Try rephrasing your question or teaching me this topic in the Admin Console!`;
+      }
+
+      // --- Main AI Response Pipeline ---
+      function isInformalPrompt(rawText, normalizedText) {
+        const src = `${String(rawText || '')} ${String(normalizedText || '')}`.toLowerCase();
+        const hasCasualMarkers = /\b(yo|sup|hey|hiya|nah|nope|yeah|yep|cool|chill|vibe|vibes|bro|bruh|dude|fam|bestie|lol|lmao|rofl|omg|wtf|smh|tbh|ngl|imo|btw|fyi|idk|idc|wanna|gonna|gotta|cuz|bcz|bc|pls|plz|thx|ty|hw|msg|txt|u|ur)\b/i.test(src);
+        const hasCasualPunctuation = /!{2,}|\?{2,}|\.{3,}/.test(String(rawText || ''));
+        const isAllLowerNoCaps = String(rawText || '').trim().length > 2 && String(rawText || '') === String(rawText || '').toLowerCase() && /[a-z]/.test(String(rawText || ''));
+        return hasCasualMarkers || hasCasualPunctuation || isAllLowerNoCaps;
+      }
+
+      function formatInformerBriefing(topicQuery, rawAnswer, corrections, informalTone) {
+        const cleanedTopic = String(topicQuery || 'Topic').replace(/\?+$/, '').trim();
+        const lines = String(rawAnswer || '')
+          .split(/\n+/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        const noteLine = corrections && corrections.length > 0 && !informalTone
+          ? `• Spelling check: ${corrections.map((c) => `"${c.from}" → "${c.to}"`).join(', ')}\n`
+          : '';
+        const bulletBody = lines.length > 0
+          ? lines.map((line) => (line.startsWith('•') || line.startsWith('-') ? line : `• ${line}`)).join('\n')
+          : '• Nothing extra found on that yet.';
+        if (informalTone) {
+          return `Quick heads-up on ${cleanedTopic}:\n${noteLine}${bulletBody}\n• Wanna dig deeper, get examples, or try a quick check on ${cleanedTopic}?`;
+        }
+        return `Key info on ${cleanedTopic}:\n${noteLine}${bulletBody}\n• Follow-up: Ask for examples, details, or practice on ${cleanedTopic}.`;
+      }
+
+      async function generateBubbleReply(userText) {
+        const raw = String(userText || '').trim();
+        const { normalized, corrections } = normalizeHumanLanguage(raw);
+        const informalTone = isInformalPrompt(raw, normalized);
+        const useInformerFormat = informerModeEnabled || informalTone || /\b(informer chat|inform me|give me a briefing|fact sheet|key facts about)\b/i.test(normalized);
+        const prefixNote = corrections.length > 0 && !useInformerFormat && !informalTone
+          ? `(Guessed spelling: ${corrections.map((c) => `"${c.from}" → "${c.to}"`).join(', ')})\n`
+          : '';
+
+        const wrapIfInformer = (answerText) => {
+          if (!useInformerFormat) return `${prefixNote}${answerText}`;
+          return formatInformerBriefing(normalized, answerText, corrections, informalTone);
+        };
+
+        // 1. Conversational greetings / thanks
+        const lowerNorm = normalized.toLowerCase();
+        if (/^(hi|hello|hey|yo|sup|good morning|good afternoon|good evening)[!.?]*$/i.test(lowerNorm)) {
+          return wrapIfInformer(
+            informalTone
+              ? 'Hey! Drop whatever you wanna know—math, English, science, or random facts.'
+              : 'Hey there! Ask me for facts, explanations, math, English, science, or any topic.'
+          );
+        }
+        if (/^(thanks|thank you|thx|ty|appreciate it)[!.?]*$/i.test(lowerNorm)) {
+          return wrapIfInformer(
+            informalTone
+              ? 'Anytime! Hit me up if you need anything else.'
+              : "You're welcome! Let me know what topic you want information on next."
+          );
+        }
+
+        // 2. Taught lessons & learned links
+        const taughtHit = matchTaughtKnowledge(normalized) || matchTaughtKnowledge(raw);
+        if (taughtHit) {
+          return wrapIfInformer(taughtHit);
+        }
+
+        // 3. Built-in Math
+        const mathHit = solveMathPrompt(normalized) || solveMathPrompt(raw);
+        if (mathHit) {
+          return wrapIfInformer(mathHit);
+        }
+
+        // 4. Built-in English, Science & General Knowledge
+        const subjectHit = answerEnglishOrScience(normalized) || answerEnglishOrScience(raw);
+        if (subjectHit) {
+          return wrapIfInformer(subjectHit);
+        }
+
+        // 5. Web Search fallback
+        const webHit = await searchWebForAnswer(normalized);
+        return wrapIfInformer(webHit);
+      }
+
+      // --- Chat Form & Thread Controls ---
+      chatFormEl.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (isGenerating) return;
+        const text = messageInputEl.value.trim();
+        if (!text) return;
+
+        messageInputEl.value = '';
+        appendMessage('user', text);
+        setTyping(true);
+
+        try {
+          const reply = await generateBubbleReply(text);
+          appendMessage('ai', reply);
+        } catch (err) {
+          appendMessage('ai', 'Sorry, something went wrong while generating a response.');
+        } finally {
+          setTyping(false);
+        }
+      });
+
+      resetBtnEl.addEventListener('click', function () {
+        if (isGenerating) return;
+        const nextNum = chatThreads.length + 1;
+        const newThread = createNewThread(`Chat ${nextNum}`);
+        chatThreads.unshift(newThread);
+        activeChatId = newThread.id;
+        messages = newThread.messages;
+        saveMessages();
+        renderMessages();
+      });
+
+      chatThreadSelectEl.addEventListener('change', function (e) {
+        switchToChatThread(e.target.value);
+      });
+
+      renameChatBtnEl.addEventListener('click', function () {
+        if (isGenerating) return;
+        const active = chatThreads.find((t) => t.id === activeChatId);
+        if (!active) return;
+        const proposed = (active.title || 'Chat').trim();
+        const updated = window.prompt ? window.prompt('Rename chat thread:', proposed) : null;
+        if (typeof updated === 'string' && updated.trim()) {
+          active.title = updated.trim().slice(0, 40);
+          saveMessages();
+        }
+      });
+
+      deleteChatBtnEl.addEventListener('click', function () {
+        if (isGenerating || chatThreads.length <= 1) return;
+        chatThreads = chatThreads.filter((t) => t.id !== activeChatId);
+        const nextThread = chatThreads[0];
+        activeChatId = nextThread.id;
+        messages = nextThread.messages;
+        saveMessages();
+        renderMessages();
+      });
+
+      // --- Authentication Modal Logic ---
+      function showAuthFeedback(msg, isError = true) {
+        authFeedbackEl.textContent = msg;
+        authFeedbackEl.className = `rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+          isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        }`;
+        authFeedbackEl.classList.remove('hidden');
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        authFeedbackEl.classList.add('hidden');
+        if (mode === 'login') {
+          authModalTitleEl.textContent = 'Log In to Bubble AI';
+          authSubmitBtnEl.textContent = 'Log In';
+          authSwitchPromptEl.textContent = "Don't have an account?";
+          authSwitchBtnEl.textContent = 'Register';
+        } else {
+          authModalTitleEl.textContent = 'Create a Bubble AI Account';
+          authSubmitBtnEl.textContent = 'Register';
+          authSwitchPromptEl.textContent = 'Already have an account?';
+          authSwitchBtnEl.textContent = 'Log In';
+        }
+      }
+
+      function openAuthModal(mode = 'login') {
+        setAuthMode(mode);
+        authFormEl.reset();
+        authModalEl.classList.remove('hidden');
+        authUsernameEl.focus();
+      }
+
+      function closeAuthModal() {
+        authModalEl.classList.add('hidden');
+      }
+
+      loginOpenBtnEl.addEventListener('click', () => openAuthModal('login'));
+      registerOpenBtnEl.addEventListener('click', () => openAuthModal('register'));
+      authCloseBtnEl.addEventListener('click', closeAuthModal);
+      authSwitchBtnEl.addEventListener('click', () => setAuthMode(authMode === 'login' ? 'register' : 'login'));
+
+      authFormEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const username = authUsernameEl.value.trim();
+        const password = authPasswordEl.value;
+        if (!username || !password) {
+          showAuthFeedback('Please enter both a username and password.');
+          return;
+        }
+
+        const users = loadUsers();
+
+        if (authMode === 'login') {
+          const found = users.find(
+            (u) => u.username.toLowerCase() === username.toLowerCase() && u.password === password
+          );
+          if (!found) {
+            showAuthFeedback('Invalid username or password.');
+            return;
+          }
+          currentUser = found;
+          writeSessionValue(ACTIVE_USER_KEY, currentUser.username);
+          updateHeaderForUser();
+          messages = loadMessages();
+          renderMessages();
+          closeAuthModal();
+          return;
+        }
+
+        // Registration mode: block registering the reserved Owner username
+        if (username.toLowerCase() === OWNER_USERNAME) {
+          showAuthFeedback('This username is reserved.');
+          return;
+        }
+        const exists = users.some((u) => u.username.toLowerCase() === username.toLowerCase());
+        if (exists) {
+          showAuthFeedback('That username is already taken.');
+          return;
+        }
+
+        const newUser = { username, password, role: 'user' };
+        users.push(newUser);
+        saveUsers(users);
+        currentUser = newUser;
+        writeSessionValue(ACTIVE_USER_KEY, currentUser.username);
+        updateHeaderForUser();
+        messages = loadMessages();
+        renderMessages();
+        closeAuthModal();
+      });
+
+      logoutBtnEl.addEventListener('click', function () {
+        if (isGenerating) return;
+        currentUser = null;
+        removeSessionValue(ACTIVE_USER_KEY);
+        adminModalEl.classList.add('hidden');
+        updateHeaderForUser();
+        messages = loadMessages();
+        renderMessages();
+      });
+
+      // --- Admin & Owner Console Logic ---
+      function loadOwnerFeedback() {
+        try {
+          const raw = readSessionValue(OWNER_FEEDBACK_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveOwnerFeedback(items) {
+        writeSessionValue(OWNER_FEEDBACK_KEY, JSON.stringify(Array.isArray(items) ? items : []));
+      }
+
+      function showFeedbackStatus(msg, isError = false) {
+        feedbackStatusEl.textContent = msg;
+        feedbackStatusEl.className = `rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+          isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        }`;
+        feedbackStatusEl.classList.remove('hidden');
+      }
+
+      function openFeedbackModal() {
+        feedbackStatusEl.classList.add('hidden');
+        feedbackFormEl.reset();
+        feedbackModalEl.classList.remove('hidden');
+        feedbackMessageEl.focus();
+      }
+
+      function closeFeedbackModal() {
+        feedbackModalEl.classList.add('hidden');
+      }
+
+      feedbackOpenBtnEl.addEventListener('click', openFeedbackModal);
+      feedbackCloseBtnEl.addEventListener('click', closeFeedbackModal);
+
+      feedbackFormEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const message = feedbackMessageEl.value.trim();
+        const category = feedbackCategoryEl.value || 'Suggestion';
+        if (!message) {
+          showFeedbackStatus('Please write your feedback before sending.', true);
+          return;
+        }
+
+        const existing = loadOwnerFeedback();
+        existing.unshift({
+          id: `fb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          toOwner: OWNER_USERNAME,
+          fromUser: currentUser ? currentUser.username : 'Guest',
+          category,
+          message,
+          timestamp: Date.now()
+        });
+        saveOwnerFeedback(existing);
+        feedbackFormEl.reset();
+        showFeedbackStatus(`Sent your feedback to Owner (${OWNER_USERNAME})!`);
+
+        if (isOwnerUser(currentUser) && activeAdminTab === 'feedback') {
+          renderOwnerFeedbackList();
+        }
+      });
+
+      function renderOwnerFeedbackList() {
+        if (!isOwnerUser(currentUser)) {
+          ownerFeedbackListEl.innerHTML = '<p class="text-xs text-rose-600">Only the Owner can view submitted feedback.</p>';
+          return;
+        }
+        const items = loadOwnerFeedback();
+        if (items.length === 0) {
+          ownerFeedbackListEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No feedback sent to the Owner yet.</p>';
+          return;
+        }
+
+        ownerFeedbackListEl.innerHTML = items
+          .map((item) => `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-bold text-slate-900">From: ${escapeHtml(item.fromUser || 'Guest')}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(item.category || 'Feedback')}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] text-slate-400">${formatTime(item.timestamp)}</span>
+                  <button type="button" data-delete-feedback="${escapeHtml(item.id)}" class="px-2 py-0.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 cursor-pointer">
+                    Delete
+                  </button>
+                </div>
+              </div>
+              <p class="text-xs text-slate-700 whitespace-pre-wrap leading-relaxed">${escapeHtml(item.message || '')}</p>
+            </div>
+          `)
+          .join('');
+
+        ownerFeedbackListEl.querySelectorAll('[data-delete-feedback]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            if (!isOwnerUser(currentUser)) return;
+            const id = btn.getAttribute('data-delete-feedback');
+            const next = loadOwnerFeedback().filter((entry) => entry.id !== id);
+            saveOwnerFeedback(next);
+            showAdminBanner('Deleted feedback entry.');
+            renderOwnerFeedbackList();
+          });
+        });
+      }
+
+      clearAllFeedbackBtnEl.addEventListener('click', function () {
+        if (!isOwnerUser(currentUser)) {
+          showAdminBanner('Only the Owner can clear feedback.', true);
+          return;
+        }
+        saveOwnerFeedback([]);
+        showAdminBanner('Cleared all feedback sent to the Owner.');
+        renderOwnerFeedbackList();
+      });
+
+      function showAdminBanner(msg, isError = false) {
+        adminBannerEl.textContent = msg;
+        adminBannerEl.className = `rounded-xl px-3.5 py-2.5 text-xs font-medium ${
+          isError ? 'bg-rose-50 text-rose-700 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        }`;
+        adminBannerEl.classList.remove('hidden');
+      }
+
+      function switchAdminTab(tabName) {
+        if ((tabName === 'code' || tabName === 'feedback') && !isOwnerUser(currentUser)) {
+          tabName = 'users';
+        }
+        activeAdminTab = tabName;
+
+        adminTabBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-admin-tab') === tabName;
+          btn.classList.toggle('border-blue-600', active && tabName !== 'code' && tabName !== 'feedback');
+          btn.classList.toggle('text-blue-600', active && tabName !== 'code' && tabName !== 'feedback');
+          btn.classList.toggle('border-emerald-600', active && tabName === 'feedback');
+          btn.classList.toggle('text-emerald-700', active && tabName === 'feedback');
+          btn.classList.toggle('border-amber-600', active && tabName === 'code');
+          btn.classList.toggle('text-amber-700', active && tabName === 'code');
+          btn.classList.toggle('border-transparent', !active);
+          btn.classList.toggle('text-slate-500', !active && tabName !== 'code' && tabName !== 'feedback');
+        });
+
+        adminTabUsersEl.classList.toggle('hidden', tabName !== 'users');
+        adminTabChatsEl.classList.toggle('hidden', tabName !== 'chats');
+        adminTabTeachEl.classList.toggle('hidden', tabName !== 'teach');
+        adminTabFeedbackEl.classList.toggle('hidden', tabName !== 'feedback');
+        adminTabCodeEl.classList.toggle('hidden', tabName !== 'code');
+
+        if (tabName === 'users') renderAdminUsersList();
+        if (tabName === 'chats') renderAdminChatSelectorAndTranscript();
+        if (tabName === 'teach') renderTaughtKnowledgeList();
+        if (tabName === 'feedback' && isOwnerUser(currentUser)) renderOwnerFeedbackList();
+        if (tabName === 'code' && isOwnerUser(currentUser)) loadOwnerCodeInputs();
+      }
+
+      function renderAdminUsersList() {
+        const users = loadUsers();
+        const callerIsOwner = isOwnerUser(currentUser);
+
+        adminUsersListEl.innerHTML = users
+          .map((u) => {
+            const targetIsOwner = isOwnerUser(u);
+            const roleLabel = targetIsOwner
+              ? 'Owner & Admin'
+              : u.role === 'admin'
+                ? 'Admin'
+                : 'Member';
+            const badgeClass = targetIsOwner
+              ? 'bg-amber-100 text-amber-800'
+              : u.role === 'admin'
+                ? 'bg-indigo-100 text-indigo-700'
+                : 'bg-slate-100 text-slate-700';
+
+            let actionHtml = '<span class="text-[11px] text-slate-400">Protected</span>';
+            if (!targetIsOwner) {
+              if (callerIsOwner) {
+                if (u.role === 'admin') {
+                  actionHtml = `<button type="button" data-toggle-role="${escapeHtml(u.username)}" data-next-role="user" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 cursor-pointer">Demote to Member</button>`;
+                } else {
+                  actionHtml = `<button type="button" data-toggle-role="${escapeHtml(u.username)}" data-next-role="admin" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 cursor-pointer">Promote to Admin</button>`;
+                }
+              } else {
+                actionHtml = '<span class="text-[11px] text-slate-400">Owner Only</span>';
+              }
+            }
+
+            return `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-xl border border-slate-200 bg-white">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="font-semibold text-sm text-slate-900 truncate">${escapeHtml(u.username)}</span>
+                  <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full ${badgeClass}">${roleLabel}</span>
+                </div>
+                <div class="shrink-0">${actionHtml}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        adminUsersListEl.querySelectorAll('[data-toggle-role]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            if (!isOwnerUser(currentUser)) {
+              showAdminBanner('Only the Owner can promote or demote Admins.', true);
+              return;
+            }
+            const targetName = btn.getAttribute('data-toggle-role');
+            const nextRole = btn.getAttribute('data-next-role');
+            if (!targetName || targetName.toLowerCase() === OWNER_USERNAME) return;
+
+            const updatedUsers = loadUsers().map((acc) => {
+              if (acc.username.toLowerCase() === targetName.toLowerCase()) {
+                return { ...acc, role: nextRole === 'admin' ? 'admin' : 'user' };
+              }
+              return acc;
+            });
+            saveUsers(updatedUsers);
+            showAdminBanner(`Updated ${targetName}'s role to ${nextRole === 'admin' ? 'Admin' : 'Member'}.`);
+            renderAdminUsersList();
+          });
+        });
+      }
+
+      function renderAdminChatSelectorAndTranscript() {
+        const users = loadUsers();
+        const options = [
+          { value: 'guest::all', label: 'Guest (All Threads)' },
+          ...users.map((u) => ({
+            value: `user::${u.username}`,
+            label: `${u.username} (${isOwnerUser(u) ? 'Owner & Admin' : u.role})`
+          }))
+        ];
+
+        const prevVal = adminChatUserSelectEl.value;
+        adminChatUserSelectEl.innerHTML = options
+          .map((o) => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+          .join('');
+        if (options.some((o) => o.value === prevVal)) {
+          adminChatUserSelectEl.value = prevVal;
+        }
+
+        const selected = adminChatUserSelectEl.value || 'guest::all';
+        const isGuest = selected.startsWith('guest::');
+        const targetUsername = isGuest ? null : selected.replace(/^user::/, '');
+        const userThreadState = loadThreadsForUser(targetUsername ? { username: targetUsername } : null);
+        const flatMessages = userThreadState.threads.flatMap((t) =>
+          (t.messages || []).map((m) => ({ ...m, threadTitle: t.title || 'Chat' }))
+        );
+
+        if (flatMessages.length === 0) {
+          adminChatTranscriptEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No messages found for this account.</p>';
+          return;
+        }
+
+        adminChatTranscriptEl.innerHTML = flatMessages
+          .map((m) => {
+            const fromUser = m.sender === 'user';
+            return `
+              <div class="p-2.5 rounded-xl ${fromUser ? 'bg-blue-50 border border-blue-100' : 'bg-white border border-slate-200'}">
+                <div class="flex items-center justify-between text-[10px] text-slate-500 mb-1">
+                  <span class="font-semibold">${fromUser ? escapeHtml(targetUsername || 'Guest') : 'Bubble AI'} • [${escapeHtml(m.threadTitle)}]</span>
+                  <span>${formatTime(m.timestamp)}</span>
+                </div>
+                <div class="text-xs text-slate-800 whitespace-pre-wrap">${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      adminChatUserSelectEl.addEventListener('change', renderAdminChatUserTranscript);
+      function renderAdminChatUserTranscript() {
+        renderAdminChatSelectorAndTranscript();
+      }
+
+      function renderTaughtKnowledgeList() {
+        const items = loadTaughtKnowledge();
+        if (items.length === 0) {
+          taughtListEl.innerHTML = '<p class="text-xs text-slate-400">No custom lessons or learned links saved yet.</p>';
+          return;
+        }
+        taughtListEl.innerHTML = items
+          .map((item) => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">
+                  ${item.type === 'link' ? '🔗 Link: ' : '📘 Lesson: '}${escapeHtml(item.trigger || item.url || 'Topic')}
+                </div>
+                <div class="text-xs text-slate-600 mt-0.5 line-clamp-2 whitespace-pre-wrap">${escapeHtml(item.reply || '')}</div>
+              </div>
+              <button
+                type="button"
+                data-delete-lesson="${escapeHtml(item.id)}"
+                class="px-2 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 rounded-lg border border-rose-200 shrink-0 cursor-pointer"
+              >
+                Remove
+              </button>
+            </div>
+          `)
+          .join('');
+
+        taughtListEl.querySelectorAll('[data-delete-lesson]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            if (!hasAdminPowers(currentUser)) return;
+            const id = btn.getAttribute('data-delete-lesson');
+            const next = loadTaughtKnowledge().filter((entry) => entry.id !== id);
+            saveTaughtKnowledge(next);
+            showAdminBanner('Removed lesson.');
+            renderTaughtKnowledgeList();
+          });
+        });
+      }
+
+      loadTrainingPackBtnEl.addEventListener('click', function () {
+        if (!hasAdminPowers(currentUser)) return;
+        const pack = [
+          {
+            id: 'pack-continents',
+            type: 'lesson',
+            trigger: 'seven continents',
+            reply: 'The seven continents are Asia, Africa, North America, South America, Antarctica, Europe, and Australia.'
+          },
+          {
+            id: 'pack-python',
+            type: 'lesson',
+            trigger: 'python basics',
+            reply: 'Python is a readable programming language using indentation for blocks, def for functions, and lists/dictionaries for collections.'
+          },
+          {
+            id: 'pack-javascript',
+            type: 'lesson',
+            trigger: 'javascript basics',
+            reply: 'JavaScript powers interactive web pages, using const/let for variables, functions/arrow functions for logic, and DOM events for user interaction.'
+          },
+          {
+            id: 'pack-space',
+            type: 'lesson',
+            trigger: 'milky way',
+            reply: 'The Milky Way is our home barred-spiral galaxy containing over 100 billion stars, including our Sun!'
+          },
+          {
+            id: 'pack-fractions-tips',
+            type: 'lesson',
+            trigger: 'simplify fractions',
+            reply: 'To simplify a fraction, divide both the numerator and denominator by their Greatest Common Factor (GCF). Example: 18/24 ÷ 6 = 3/4.'
+          },
+          {
+            id: 'pack-civics-branches',
+            type: 'lesson',
+            trigger: 'branches of government',
+            reply: 'Many constitutional democracies divide power among three branches: Legislative (makes laws), Executive (enforces laws), and Judicial (interprets laws).'
+          },
+          {
+            id: 'pack-fractions-add',
+            type: 'lesson',
+            trigger: 'add fractions',
+            reply: 'To add or subtract fractions: 1) Find a common denominator if they differ, 2) Add or subtract the numerators, 3) Keep the common denominator and simplify.'
+          },
+          {
+            id: 'pack-energy-forms',
+            type: 'lesson',
+            trigger: 'forms of energy',
+            reply: 'Energy can transform between kinetic (motion), potential (stored position/chemical), thermal (heat), light, electrical, and sound energy—never created or destroyed.'
+          },
+          {
+            id: 'pack-plate-boundaries',
+            type: 'lesson',
+            trigger: 'tectonic plates',
+            reply: 'Tectonic plate boundaries are convergent (plates push together—mountains/subduction), divergent (plates pull apart—rifts/seafloor spreading), and transform (plates slide past each other—fault earthquakes).'
+          },
+          {
+            id: 'pack-algebra-steps',
+            type: 'lesson',
+            trigger: 'solve equations',
+            reply: 'To solve a one-variable equation, use inverse operations (undo + with −, × with ÷) on both sides of the equals sign to isolate the variable.'
+          },
+          {
+            id: 'pack-reading-inference',
+            type: 'lesson',
+            trigger: 'make an inference',
+            reply: 'An inference is a logical conclusion made by combining text clues/evidence with your own background knowledge—reading "between the lines."'
+          },
+          {
+            id: 'pack-periodic-elements',
+            type: 'lesson',
+            trigger: 'common elements',
+            reply: 'Common elements & symbols: Hydrogen (H), Helium (He), Carbon (C), Nitrogen (N), Oxygen (O), Sodium (Na), Iron (Fe), and Gold (Au).'
+          },
+          {
+            id: 'pack-scientific-units',
+            type: 'lesson',
+            trigger: 'si units',
+            reply: 'Common SI (metric) base units: meter (m) for length, kilogram (kg) for mass, second (s) for time, kelvin (K) for temperature, and liter (L) for volume.'
+          },
+          {
+            id: 'pack-writing-revision',
+            type: 'lesson',
+            trigger: 'revising vs editing',
+            reply: 'Revising focuses on big-picture ideas, organization, and clarity (adding/cutting/reordering); editing focuses on grammar, spelling, capitalization, and punctuation.'
+          },
+          {
+            id: 'pack-math-ratios-word',
+            type: 'lesson',
+            trigger: 'unit rate',
+            reply: 'A unit rate compares a quantity to 1 unit of another quantity—divide the first quantity by the second (e.g., 120 miles in 2 hours = 60 miles per hour).'
+          },
+          {
+            id: 'pack-science-heat-transfer',
+            type: 'lesson',
+            trigger: 'heat transfer',
+            reply: 'Heat moves in three main ways: Conduction (direct contact/touch), Convection (circulation in fluids—liquids and gases—due to density differences), and Radiation (electromagnetic waves through space/air).'
+          },
+          {
+            id: 'pack-math-mean-outliers',
+            type: 'lesson',
+            trigger: 'outliers in data',
+            reply: 'An outlier is a data value much higher or lower than most other values in a set; it strongly affects the mean (average) while usually having less effect on the median.'
+          },
+          {
+            id: 'pack-science-states-changes',
+            type: 'lesson',
+            trigger: 'phase changes',
+            reply: 'Phase changes involve heat energy: melting (solid→liquid), freezing (liquid→solid), vaporization/boiling (liquid→gas), condensation (gas→liquid), and sublimation (solid→gas).'
+          }
+        ];
+        const existing = loadTaughtKnowledge();
+        const existingIds = new Set(existing.map((e) => e.id));
+        const merged = [...pack.filter((p) => !existingIds.has(p.id)), ...existing];
+        saveTaughtKnowledge(merged);
+        showAdminBanner('Loaded extra Geography, Coding, Space, Math & Civics lessons!');
+        renderTaughtKnowledgeList();
+      });
+
+      teachAiFormEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!hasAdminPowers(currentUser)) return;
+        const trigger = teachTriggerInputEl.value.trim();
+        const reply = teachReplyInputEl.value.trim();
+        if (!trigger || !reply) return;
+
+        const items = loadTaughtKnowledge();
+        items.unshift({
+          id: `lesson-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          type: 'lesson',
+          trigger,
+          reply
+        });
+        saveTaughtKnowledge(items);
+        teachAiFormEl.reset();
+        showAdminBanner(`Taught Bubble AI a new lesson for "${trigger}".`);
+        renderTaughtKnowledgeList();
+      });
+
+      teachLinkFormEl.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        if (!hasAdminPowers(currentUser)) return;
+        const rawUrl = teachLinkUrlInputEl.value.trim();
+        const notes = teachLinkNotesInputEl.value.trim();
+        if (!rawUrl) return;
+
+        let parsedUrl;
+        try {
+          parsedUrl = new URL(rawUrl);
+        } catch (err) {
+          showAdminBanner('Please enter a valid http:// or https:// URL.', true);
+          return;
+        }
+
+        teachLinkSubmitBtnEl.disabled = true;
+        teachLinkSubmitBtnEl.textContent = 'Learning...';
+
+        let extractedSnippet = notes;
+        if (!extractedSnippet) {
+          try {
+            const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(parsedUrl.toString())}`;
+            const resp = await fetch(proxyUrl);
+            if (resp.ok) {
+              const json = await resp.json();
+              if (json && typeof json.contents === 'string') {
+                const doc = new DOMParser().parseFromString(json.contents, 'text/html');
+                const bodyText = (doc.body && doc.body.textContent ? doc.body.textContent : '')
+                  .replace(/\s+/g, ' ')
+                  .trim();
+                if (bodyText) {
+                  extractedSnippet = bodyText.slice(0, 320);
+                }
+              }
+            }
+          } catch (err) {
+            // Fall back to URL & hostname summary if blocked by CORS/network
+          }
+        }
+
+        const summary = extractedSnippet || `Reference link covering ${parsedUrl.hostname} (${parsedUrl.pathname}).`;
+        const triggerTopic = `${parsedUrl.hostname} ${parsedUrl.pathname.replace(/[-_/]+/g, ' ')}`.trim();
+        const items = loadTaughtKnowledge();
+        items.unshift({
+          id: `link-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          type: 'link',
+          url: parsedUrl.toString(),
+          trigger: triggerTopic,
+          keywords: `${parsedUrl.hostname}, ${notes}`,
+          reply: summary
+        });
+        saveTaughtKnowledge(items);
+
+        teachLinkSubmitBtnEl.disabled = false;
+        teachLinkSubmitBtnEl.textContent = 'Learn From Link';
+        teachLinkFormEl.reset();
+        showAdminBanner(`Learned from link: ${parsedUrl.hostname}`);
+        renderTaughtKnowledgeList();
+      });
+
+      // --- Owner-Only Live Code Update ---
+      function loadOwnerCode() {
+        try {
+          const raw = readSessionValue(OWNER_CODE_KEY);
+          return raw ? JSON.parse(raw) : { css: '', js: '' };
+        } catch (e) {
+          return { css: '', js: '' };
+        }
+      }
+
+      function applySavedOwnerCode() {
+        const cfg = loadOwnerCode();
+        ownerLiveStyleTagEl.textContent = cfg.css || '';
+        if (cfg.js && cfg.js.trim()) {
+          try {
+            const runner = new Function(cfg.js);
+            runner();
+          } catch (err) {
+            // Keep app running even if custom JS has an error
+          }
+        }
+      }
+
+      function loadOwnerCodeInputs() {
+        const cfg = loadOwnerCode();
+        ownerCustomCssInputEl.value = cfg.css || '';
+        ownerCustomJsInputEl.value = cfg.js || '';
+      }
+
+      applyOwnerCodeBtnEl.addEventListener('click', function () {
+        if (!isOwnerUser(currentUser)) {
+          showAdminBanner('Only the Owner can update the code.', true);
+          return;
+        }
+        const css = ownerCustomCssInputEl.value;
+        const js = ownerCustomJsInputEl.value;
+        writeSessionValue(OWNER_CODE_KEY, JSON.stringify({ css, js }));
+        applySavedOwnerCode();
+        showAdminBanner('Owner code update applied and saved!');
+      });
+
+      resetOwnerCodeBtnEl.addEventListener('click', function () {
+        if (!isOwnerUser(currentUser)) {
+          showAdminBanner('Only the Owner can clear custom code.', true);
+          return;
+        }
+        removeSessionValue(OWNER_CODE_KEY);
+        ownerCustomCssInputEl.value = '';
+        ownerCustomJsInputEl.value = '';
+        ownerLiveStyleTagEl.textContent = '';
+        showAdminBanner('Cleared custom CSS/JS code.');
+      });
+
+      // Open / Close Admin & Owner Console
+      adminPanelBtnEl.addEventListener('click', function () {
+        if (!hasAdminPowers(currentUser)) return;
+        adminBannerEl.classList.add('hidden');
+        const callerIsOwner = isOwnerUser(currentUser);
+        consoleModalHeadingEl.textContent = callerIsOwner ? 'Owner & Admin Console' : 'Admin Console';
+        consoleModalSubheadingEl.textContent = callerIsOwner
+          ? 'Full Owner & Admin powers: roles, chats, AI training, feedback & code'
+          : 'Inspect user chats and teach Bubble AI';
+        ownerFeedbackTabBtnEl.classList.toggle('hidden', !callerIsOwner);
+        ownerCodeTabBtnEl.classList.toggle('hidden', !callerIsOwner);
+        adminModalEl.classList.remove('hidden');
+        switchAdminTab(activeAdminTab);
+      });
+
+      adminCloseBtnEl.addEventListener('click', function () {
+        adminModalEl.classList.add('hidden');
+      });
+
+      adminTabBtns.forEach((btn) => {
+        btn.addEventListener('click', function () {
+          const tab = btn.getAttribute('data-admin-tab');
+          if (tab) switchAdminTab(tab);
+        });
+      });
+
+      // --- Initial Boot ---
+      loadUsers();
+      currentUser = restoreActiveSession();
+      updateHeaderForUser();
+      messages = loadMessages();
+      renderMessages();
+      applySavedOwnerCode();
+    })();
+  </script>
+</body>
+</html>
